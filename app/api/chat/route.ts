@@ -15,6 +15,14 @@ import {
   mapOnboardingToPlannerInput,
   onboardingDataSchema,
 } from "@/lib/onboarding/schema";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+} from "@/lib/security/rate-limit";
+import {
+  getRateLimitClientKey,
+  sanitizePlainText,
+} from "@/lib/security/sanitize";
 
 const chatPostSchema = z.object({
   message: z.string().trim().min(1).max(1500),
@@ -107,6 +115,17 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit(getRateLimitClientKey(request, "chat-post"), {
+    windowMs: 60 * 1000,
+    maxRequests: 30,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "TOO_MANY_REQUESTS" },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
+
   try {
     const json = await request.json();
     const parsed = chatPostSchema.safeParse(json);
@@ -117,7 +136,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const session = await getAuthenticatedSession();
+    const sanitizedUserMessage = sanitizePlainText(parsed.data.message, 1500);
+    let session = null;
+    try {
+      session = await getAuthenticatedSession();
+    } catch {
+      session = null;
+    }
     let profile: PlannerProfileInput = FALLBACK_PROFILE;
 
     if (session) {
@@ -133,7 +158,7 @@ export async function POST(request: Request) {
 
     const basePlan = generatePlan(profile);
     const turn = await runBuddyChatTurn({
-      userMessage: parsed.data.message,
+      userMessage: sanitizedUserMessage,
       history: parsed.data.history,
       locale: parsed.data.locale,
       toolContext: { profile, basePlan },

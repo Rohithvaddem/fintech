@@ -63,18 +63,18 @@ export function calculateHealthScore(params: {
     insuranceGaps.recommendedTermLifeCoverInr <= 0
       ? 1
       : Math.min(
-        1,
-        insuranceGaps.existingTermLifeCoverInr /
-        insuranceGaps.recommendedTermLifeCoverInr
-      );
+          1,
+          insuranceGaps.existingTermLifeCoverInr /
+            insuranceGaps.recommendedTermLifeCoverInr
+        );
   const healthRatio =
     insuranceGaps.recommendedHealthCoverInr <= 0
       ? 1
       : Math.min(
-        1,
-        insuranceGaps.existingHealthCoverInr /
-        insuranceGaps.recommendedHealthCoverInr
-      );
+          1,
+          insuranceGaps.existingHealthCoverInr /
+            insuranceGaps.recommendedHealthCoverInr
+        );
   const insuranceScore = clampScore(termRatio * 10 + healthRatio * 10);
 
   // 3. Debt Load (0-20): based on DTI (<=10% full, >=50% zero) minus high-interest penalty
@@ -84,7 +84,9 @@ export function calculateHealthScore(params: {
     baseDebtScore = ratio * MAX_COMPONENT_SCORE;
   }
   const hasHighInterestDebt = debts.some(
-    (d) => d.outstandingInr > 0 && d.annualInterestPct >= highInterestDebtThresholdPct
+    (d) =>
+      d.outstandingInr > 0 &&
+      d.annualInterestPct >= highInterestDebtThresholdPct
   );
   const highInterestPenalty = hasHighInterestDebt ? 5 : 0;
   const debtRatioScore = clampScore(baseDebtScore - highInterestPenalty);
@@ -104,7 +106,9 @@ export function calculateHealthScore(params: {
       : clampScore((effectiveSavingsRatePct / 30) * MAX_COMPONENT_SCORE);
 
   // 5. Goal Progress (0-20): blends allocated progress toward targets + monthly SIP coverage
-  const activeGoals = goals.filter((g) => !g.paused && g.inflationAdjustedTargetInr > 0);
+  const activeGoals = goals.filter(
+    (g) => !g.paused && g.inflationAdjustedTargetInr > 0
+  );
   const activeActions = prioritizedActions.filter(
     (item) => item.fundingStatus !== "PAUSED" && item.requiredMonthlyInr > 0
   );
@@ -118,7 +122,10 @@ export function calculateHealthScore(params: {
     const totalAlloc =
       actualMonthlySavingInr !== undefined
         ? Math.max(0, actualMonthlySavingInr)
-        : activeActions.reduce((sum, item) => sum + item.allocatedMonthlyInr, 0);
+        : activeActions.reduce(
+            (sum, item) => sum + item.allocatedMonthlyInr,
+            0
+          );
     sipCoverageRatio = totalReq > 0 ? Math.min(1, totalAlloc / totalReq) : 1;
   }
 
@@ -129,10 +136,12 @@ export function calculateHealthScore(params: {
       0
     );
     const totalExisting = activeGoals.reduce(
-      (sum, g) => sum + Math.min(g.existingAllocatedInr, g.inflationAdjustedTargetInr),
+      (sum, g) =>
+        sum + Math.min(g.existingAllocatedInr, g.inflationAdjustedTargetInr),
       0
     );
-    corpusProgressRatio = totalTarget > 0 ? Math.min(1, totalExisting / totalTarget) : 1;
+    corpusProgressRatio =
+      totalTarget > 0 ? Math.min(1, totalExisting / totalTarget) : 1;
   }
 
   // Weight monthly SIP consistency heavily (75%) + starting corpus progress (25%)
@@ -142,10 +151,10 @@ export function calculateHealthScore(params: {
 
   const totalScore = clampScore(
     emergencyScore +
-    insuranceScore +
-    debtRatioScore +
-    savingsRateScore +
-    goalCoverageScore,
+      insuranceScore +
+      debtRatioScore +
+      savingsRateScore +
+      goalCoverageScore,
     100
   );
 
@@ -233,7 +242,8 @@ export function calculateHealthScore(params: {
       title: "Lift monthly savings rate toward 30%",
       description: `Moving from ${Math.max(0, effectiveSavingsRatePct)}% to 30% monthly savings strengthens every goal.`,
       pointsGain: MAX_COMPONENT_SCORE - savingsRateScore,
-      projectedScoreAfter: totalScore + (MAX_COMPONENT_SCORE - savingsRateScore),
+      projectedScoreAfter:
+        totalScore + (MAX_COMPONENT_SCORE - savingsRateScore),
     },
     {
       id: "action-goal-progress",

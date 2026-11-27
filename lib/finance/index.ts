@@ -83,4 +83,11 @@ export {
   type HabitMilestonesSummary,
 } from "./gamification";
 
+export {
+  evaluateScheduledNotifications,
+  type NotificationPreferenceFlags,
+  type ScheduledJobType,
+  type ScheduledNotificationSpec,
+} from "./notifications-schedule";
+
 export type * from "./types";

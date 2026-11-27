@@ -17,12 +17,14 @@ import {
   Wrench,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { ActionApprovalCard } from "@/components/actions/action-approval-card";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useBrowserSpeech } from "@/components/chat/use-speech";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
+import { buildActionProposal } from "@/lib/actions/proposals";
 import {
   evaluateProactiveNudges,
   generatePlan,
@@ -31,11 +33,7 @@ import {
 } from "@/lib/finance";
 import type { PendingGoalChangeProposal } from "@/lib/ai/tools";
 import type { MonthlyCheckInSummary } from "@/lib/checkin/processor";
-import {
-  formatINR,
-  formatINRCompact,
-  type SupportedLocale,
-} from "@/lib/format/inr";
+import { formatINR, type SupportedLocale } from "@/lib/format/inr";
 import {
   mapOnboardingToPlannerInput,
   type OnboardingDraftState,
@@ -253,57 +251,6 @@ export function BuddyChatView() {
       ]);
     } finally {
       setSending(false);
-    }
-  };
-
-  const handleConfirmProposal = async (
-    msgId: string,
-    proposal: PendingGoalChangeProposal
-  ) => {
-    try {
-      const res = await fetch("/api/chat/confirm-change", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          confirmed: true,
-          goalId: proposal.goalId,
-          newTargetTodayInr: proposal.newTargetTodayInr,
-          newYearsToGoal: proposal.newYearsToGoal,
-          paused: proposal.paused,
-          onboardingDraft: draft ?? undefined,
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as {
-          updatedDraft?: OnboardingDraftState;
-          plan?: GeneratedPlan;
-        };
-        if (data.updatedDraft) {
-          setDraft(data.updatedDraft);
-          try {
-            window.localStorage.setItem(
-              DRAFT_STORAGE_KEY,
-              JSON.stringify(data.updatedDraft)
-            );
-          } catch {
-            // Ignore
-          }
-        }
-        if (data.plan) setPlan(data.plan);
-
-        setMessages((prev) => [
-          ...prev.map((m) =>
-            m.id === msgId ? { ...m, pendingProposal: null } : m
-          ),
-          {
-            id: nextMsgId("confirmed"),
-            role: "assistant",
-            content: t("proposalConfirmed"),
-          },
-        ]);
-      }
-    } catch {
-      // Keep proposal visible on transient failure
     }
   };
 
@@ -885,61 +832,76 @@ export function BuddyChatView() {
                     ) : null}
                   </div>
 
-                  {msg.pendingProposal ? (
-                    <div className="max-w-[85%] rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs space-y-2">
-                      <p className="font-semibold text-amber-950">
-                        {t("proposalTitle")}
-                      </p>
-                      <p className="text-amber-900">
-                        {t("proposalBody", {
-                          title: msg.pendingProposal.goalTitle,
-                          years: msg.pendingProposal.after.yearsToGoal,
-                          target: formatINRCompact(
-                            msg.pendingProposal.after.targetTodayInr,
-                            { locale }
-                          ),
-                          beforeSip: formatINR(
-                            msg.pendingProposal.before.requiredBaseSipInr,
-                            { locale }
-                          ),
-                          afterSip: formatINR(
-                            msg.pendingProposal.after.requiredBaseSipInr,
-                            { locale }
-                          ),
-                        })}
-                      </p>
-                      <div className="flex gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={() =>
-                            void handleConfirmProposal(
-                              msg.id,
-                              msg.pendingProposal!
-                            )
-                          }
-                        >
-                          {t("confirmProposal")}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            setMessages((prev) =>
-                              prev.map((m) =>
-                                m.id === msg.id
-                                  ? { ...m, pendingProposal: null }
-                                  : m
-                              )
-                            )
-                          }
-                        >
-                          {t("dismissProposal")}
-                        </Button>
-                      </div>
-                    </div>
-                  ) : null}
+                  {msg.pendingProposal && draft
+                    ? (() => {
+                        const built = buildActionProposal({
+                          draft,
+                          locale,
+                          payload: {
+                            actionType: "EDIT_GOAL",
+                            goalId: msg.pendingProposal.goalId,
+                            newTargetTodayInr:
+                              msg.pendingProposal.newTargetTodayInr,
+                            newYearsToGoal: msg.pendingProposal.newYearsToGoal,
+                          },
+                        });
+                        return (
+                          <div className="max-w-[92%]">
+                            <ActionApprovalCard
+                              proposal={{
+                                proposalId: `chat-prop-${msg.id}`,
+                                createdAt: "2026-01-01T00:00:00.000Z",
+                                actionType: built.actionType,
+                                title: built.title,
+                                whatSummary: built.whatSummary,
+                                whySummary: built.whySummary,
+                                requiresOtp: built.requiresOtp,
+                                otpReason: built.otpReason,
+                                impact: built.impact,
+                                risks: built.risks,
+                                payload: built.payload,
+                              }}
+                              onboardingDraft={draft}
+                              onApproved={(res) => {
+                                if (res.updatedDraft) {
+                                  setDraft(res.updatedDraft);
+                                  try {
+                                    window.localStorage.setItem(
+                                      DRAFT_STORAGE_KEY,
+                                      JSON.stringify(res.updatedDraft)
+                                    );
+                                  } catch {
+                                    // Ignore
+                                  }
+                                }
+                                if (res.plan) setPlan(res.plan);
+                                setMessages((prev) => [
+                                  ...prev.map((m) =>
+                                    m.id === msg.id
+                                      ? { ...m, pendingProposal: null }
+                                      : m
+                                  ),
+                                  {
+                                    id: `confirmed-${msg.id}`,
+                                    role: "assistant",
+                                    content: t("proposalConfirmed"),
+                                  },
+                                ]);
+                              }}
+                              onRejected={() => {
+                                setMessages((prev) =>
+                                  prev.map((m) =>
+                                    m.id === msg.id
+                                      ? { ...m, pendingProposal: null }
+                                      : m
+                                  )
+                                );
+                              }}
+                            />
+                          </div>
+                        );
+                      })()
+                    : null}
                 </div>
               ))
             )}

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("FutureBuddy Chat Buddy & 2-Minute Monthly Check-In", () => {
-  test("calls deterministic tools, requires confirmation for goal changes, refuses unsafe prompts, and completes check-in", async ({
+  test("calls deterministic tools, requires OTP Action Card confirmation for major goal changes, refuses unsafe prompts, and completes check-in", async ({
     page,
   }) => {
     await page.goto("/en/onboarding");
@@ -24,12 +24,20 @@ test.describe("FutureBuddy Chat Buddy & 2-Minute Monthly Check-In", () => {
       .click();
     await expect(page.getByText(/get_health_score/i)).toBeVisible();
 
-    // 2. Goal change requires confirmation
+    // 2. Goal change uses reusable Action Card with What / Why / Impact / Risks + OTP
     await page
       .getByRole("button", { name: /Move my goal to 8 years/i })
       .click();
-    await expect(page.getByText("Confirm Goal Update")).toBeVisible();
-    await page.getByRole("button", { name: /Confirm & apply change/i }).click();
+    await expect(page.getByText(/What changes/i)).toBeVisible();
+    await expect(page.getByText(/Risks & Assumptions/i)).toBeVisible();
+
+    await page.getByRole("button", { name: /Send OTP/i }).click();
+    const otpPreview = await page.getByText(/Dev\/Preview OTP:/i).innerText();
+    const otpCode = otpPreview.match(/\d{6}/)?.[0] ?? "";
+    expect(otpCode).toHaveLength(6);
+
+    await page.getByPlaceholder("6-digit code").fill(otpCode);
+    await page.getByRole("button", { name: /Confirm & log change/i }).click();
     await expect(
       page.getByText("Goal updated and plan recalculated!")
     ).toBeVisible();

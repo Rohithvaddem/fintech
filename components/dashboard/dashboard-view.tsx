@@ -11,6 +11,10 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import {
+  ActionApprovalCard,
+  type ActionProposalCardData,
+} from "@/components/actions/action-approval-card";
 import { HealthScoreCard } from "@/components/dashboard/health-score-card";
 import { ProjectionChart } from "@/components/dashboard/projection-chart";
 import { TaxNudgesCard } from "@/components/dashboard/tax-nudges-card";
@@ -62,6 +66,9 @@ export function DashboardView() {
   const [snapshots, setSnapshots] = React.useState<SnapshotHistoryItem[]>([]);
   const [snapshotSavedMsg, setSnapshotSavedMsg] = React.useState(false);
   const [gamificationEnabled, setGamificationEnabled] = React.useState(true);
+  const [savingTargetProposal, setSavingTargetProposal] =
+    React.useState<ActionProposalCardData | null>(null);
+  const [proposingTarget, setProposingTarget] = React.useState(false);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -342,6 +349,18 @@ export function DashboardView() {
               >
                 {tNav("goals")}
               </Link>
+              <Link
+                href="/invest-preview"
+                className="rounded-lg px-3 py-1.5 text-zinc-600 hover:bg-zinc-100"
+              >
+                Partner Preview
+              </Link>
+              <Link
+                href="/settings"
+                className="rounded-lg px-3 py-1.5 text-zinc-600 hover:bg-zinc-100"
+              >
+                Settings
+              </Link>
             </nav>
           </div>
           <LanguageSwitcher />
@@ -444,11 +463,66 @@ export function DashboardView() {
                   />
                 </div>
 
-                <Button type="button" onClick={handleSaveMonthlySnapshot}>
-                  <CalendarCheck className="h-4 w-4" />
-                  {t("saveMonthlySnapshot")}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" onClick={handleSaveMonthlySnapshot}>
+                    <CalendarCheck className="h-4 w-4" />
+                    {t("saveMonthlySnapshot")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={proposingTarget}
+                    onClick={async () => {
+                      if (!draft) return;
+                      setProposingTarget(true);
+                      try {
+                        const res = await fetch("/api/actions/propose", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            locale:
+                              locale === "hi" || locale === "te"
+                                ? locale
+                                : "en",
+                            onboardingDraft: draft,
+                            proposal: {
+                              actionType: "CHANGE_SAVING_TARGET",
+                              newMonthlySavingTargetInr: actualSavingInr,
+                              currentMonthlySavingTargetInr: requiredBase,
+                            },
+                          }),
+                        });
+                        if (res.ok) {
+                          const data =
+                            (await res.json()) as ActionProposalCardData & {
+                              ok?: boolean;
+                            };
+                          if (data.ok) {
+                            setSavingTargetProposal(data);
+                          }
+                        }
+                      } finally {
+                        setProposingTarget(false);
+                      }
+                    }}
+                  >
+                    Approve target change
+                  </Button>
+                </div>
               </div>
+
+              {savingTargetProposal ? (
+                <ActionApprovalCard
+                  proposal={savingTargetProposal}
+                  onboardingDraft={draft}
+                  onApproved={(res) => {
+                    if (typeof res.newMonthlySavingTargetInr === "number") {
+                      setActualSavingInr(res.newMonthlySavingTargetInr);
+                    }
+                    setSnapshotSavedMsg(true);
+                  }}
+                />
+              ) : null}
 
               {snapshotSavedMsg ? (
                 <p className="text-xs font-medium text-emerald-700">

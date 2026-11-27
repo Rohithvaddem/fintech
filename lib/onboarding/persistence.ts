@@ -95,14 +95,14 @@ export async function saveOnboardingToDatabase(params: {
         },
         ...(draft.income.otherMonthlyIncomeInr > 0
           ? [
-            {
-              userId,
-              label: "Other Monthly Income",
-              category: "OTHER" as const,
-              monthlyAmountInr: draft.income.otherMonthlyIncomeInr,
-              annualGrowthPct: draft.income.annualGrowthPct,
-            },
-          ]
+              {
+                userId,
+                label: "Other Monthly Income",
+                category: "OTHER" as const,
+                monthlyAmountInr: draft.income.otherMonthlyIncomeInr,
+                annualGrowthPct: draft.income.annualGrowthPct,
+              },
+            ]
           : []),
       ],
     });
@@ -119,14 +119,14 @@ export async function saveOnboardingToDatabase(params: {
         },
         ...(draft.expenses.lifestyleMonthlyExpensesInr > 0
           ? [
-            {
-              userId,
-              label: "Lifestyle & Discretionary",
-              category: "LIFESTYLE" as const,
-              monthlyAmountInr: draft.expenses.lifestyleMonthlyExpensesInr,
-              essential: false,
-            },
-          ]
+              {
+                userId,
+                label: "Lifestyle & Discretionary",
+                category: "LIFESTYLE" as const,
+                monthlyAmountInr: draft.expenses.lifestyleMonthlyExpensesInr,
+                essential: false,
+              },
+            ]
           : []),
       ],
     });
@@ -136,7 +136,8 @@ export async function saveOnboardingToDatabase(params: {
       await tx.debt.createMany({
         data: draft.debts.debts.map((d) => ({
           userId,
-          label: d.label,
+          label: d.category,
+          labelEncrypted: encryptField(d.label),
           category: d.category,
           outstandingInr: d.outstandingInr,
           emiInr: d.emiInr,
@@ -172,14 +173,14 @@ export async function saveOnboardingToDatabase(params: {
         },
         ...(draft.savings.otherInvestmentsInr > 0
           ? [
-            {
-              userId,
-              label: "Other Savings & Gold",
-              bucket: "OTHER" as const,
-              currentValueInr: draft.savings.otherInvestmentsInr,
-              isLiquid: false,
-            },
-          ]
+              {
+                userId,
+                label: "Other Savings & Gold",
+                bucket: "OTHER" as const,
+                currentValueInr: draft.savings.otherInvestmentsInr,
+                isLiquid: false,
+              },
+            ]
           : []),
       ],
     });
@@ -194,7 +195,8 @@ export async function saveOnboardingToDatabase(params: {
           );
           return {
             userId,
-            title: g.title,
+            title: g.category,
+            titleEncrypted: encryptField(g.title),
             category: g.category,
             targetAmountTodayInr: g.targetTodayInr,
             targetDate,
@@ -403,7 +405,7 @@ export async function loadOnboardingStateFromDatabase(userId: string) {
     hasNoDebts: debts.length === 0,
     debts: debts.map((d) => ({
       id: d.id,
-      label: d.label,
+      label: d.labelEncrypted ? decryptField(d.labelEncrypted) : d.label,
       category: d.category,
       outstandingInr: Number(d.outstandingInr),
       emiInr: Number(d.emiInr),
@@ -443,13 +445,13 @@ export async function loadOnboardingStateFromDatabase(userId: string) {
       );
       return {
         id: g.id,
-        title: g.title,
+        title: g.titleEncrypted ? decryptField(g.titleEncrypted) : g.title,
         category:
           g.category === "HOME" ||
-            g.category === "EDUCATION" ||
-            g.category === "VEHICLE" ||
-            g.category === "TRAVEL" ||
-            g.category === "WEDDING"
+          g.category === "EDUCATION" ||
+          g.category === "VEHICLE" ||
+          g.category === "TRAVEL" ||
+          g.category === "WEDDING"
             ? g.category
             : "OTHER",
         targetTodayInr: Number(g.targetAmountTodayInr),

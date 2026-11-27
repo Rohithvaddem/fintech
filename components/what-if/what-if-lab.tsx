@@ -13,6 +13,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import {
+  ActionApprovalCard,
+  type ActionProposalCardData,
+} from "@/components/actions/action-approval-card";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -79,6 +83,44 @@ export function WhatIfLab() {
     SavedScenarioRecord[]
   >([]);
   const [scenarioMsg, setScenarioMsg] = React.useState<string | null>(null);
+  const [adoptProposal, setAdoptProposal] =
+    React.useState<ActionProposalCardData | null>(null);
+
+  const handleProposeAdoptScenario = async (params: {
+    scenarioId?: string;
+    scenarioName: string;
+    scenEvents: LifeEventSpec[];
+    scenSliders: TradeoffSlidersInput;
+  }) => {
+    if (!draft) return;
+    try {
+      const res = await fetch("/api/actions/propose", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          locale: locale === "hi" || locale === "te" ? locale : "en",
+          onboardingDraft: draft,
+          proposal: {
+            actionType: "ADOPT_SCENARIO",
+            scenarioId: params.scenarioId,
+            scenarioName: params.scenarioName,
+            events: params.scenEvents,
+            sliders: params.scenSliders,
+          },
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as ActionProposalCardData & {
+          ok?: boolean;
+        };
+        if (data.ok) {
+          setAdoptProposal(data);
+        }
+      }
+    } catch {
+      // Ignore network failure
+    }
+  };
 
   React.useEffect(() => {
     let cancelled = false;
@@ -955,7 +997,43 @@ export function WhatIfLab() {
                   <BookmarkPlus className="h-4 w-4" />
                   {t("saveScenario")}
                 </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    void handleProposeAdoptScenario({
+                      scenarioName:
+                        scenarioName.trim() || "Current Exploration",
+                      scenEvents: events,
+                      scenSliders: sliders,
+                    })
+                  }
+                >
+                  Adopt as Active Plan
+                </Button>
               </div>
+
+              {adoptProposal ? (
+                <ActionApprovalCard
+                  proposal={adoptProposal}
+                  onboardingDraft={draft}
+                  onApproved={(res) => {
+                    if (res.updatedDraft) {
+                      setDraft(res.updatedDraft);
+                      try {
+                        window.localStorage.setItem(
+                          DRAFT_STORAGE_KEY,
+                          JSON.stringify(res.updatedDraft)
+                        );
+                      } catch {
+                        // Ignore
+                      }
+                    }
+                    if (res.plan) setBasePlan(res.plan);
+                    setScenarioMsg("Scenario adopted as active plan!");
+                  }}
+                />
+              ) : null}
 
               {scenarioMsg ? (
                 <p className="text-xs font-medium text-emerald-700">
@@ -982,7 +1060,7 @@ export function WhatIfLab() {
                           })}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Button
                           type="button"
                           variant="secondary"
@@ -991,6 +1069,23 @@ export function WhatIfLab() {
                         >
                           <FolderOpen className="h-3.5 w-3.5" />
                           {t("reopen")}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            void handleProposeAdoptScenario({
+                              scenarioId: scen.id,
+                              scenarioName: scen.name,
+                              scenEvents: (scen.events ??
+                                []) as LifeEventSpec[],
+                              scenSliders: (scen.sliders ??
+                                {}) as TradeoffSlidersInput,
+                            })
+                          }
+                        >
+                          Adopt
                         </Button>
                         <Button
                           type="button"

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { getEnv } from "@/lib/env";
 import {
+  decryptField,
   encryptField,
   hashLookupValue,
   hashSecretToken,
@@ -231,4 +232,88 @@ export async function verifyEmailOtp(params: {
     isNewUser: !existingUser,
     ...sessionBundle,
   };
+}
+
+/**
+ * Retrieves an authenticated user's email server-side only (for OTP step-up delivery / export).
+ */
+export async function getDecryptedUserEmail(
+  userId: string
+): Promise<string | null> {
+  const prisma = getPrisma();
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { emailEncrypted: true, status: true },
+  });
+  if (!user || user.status !== "ACTIVE") {
+    return null;
+  }
+  try {
+    return decryptField(user.emailEncrypted);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Verifies a 6-digit step-up OTP challenge for sensitive actions (Action Card / deletion)
+ * without altering session state.
+ */
+export async function verifyStepUpOtp(params: {
+  email: string;
+  code: string;
+  userId?: string;
+}): Promise<{ verifiedAt: Date; challengeId: string }> {
+  const email = emailSchema.parse(params.email).toLowerCase();
+  const code = otpCodeSchema.parse(params.code);
+  const emailHash = hashLookupValue(email);
+  const prisma = getPrisma();
+
+  const challenge = await prisma.otpChallenge.findFirst({
+    where: {
+      emailHash,
+      consumedAt: null,
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  if (!challenge || challenge.expiresAt <= new Date()) {
+    throw new Error("OTP_EXPIRED_OR_NOT_FOUND");
+  }
+
+  if (challenge.attempts >= challenge.maxAttempts) {
+    throw new Error("OTP_MAX_ATTEMPTS_EXCEEDED");
+  }
+
+  const matches = verifyOtpHash(code, challenge.codeHash);
+  if (!matches) {
+    await prisma.otpChallenge.update({
+      where: { id: challenge.id },
+      data: { attempts: { increment: 1 } },
+    });
+    await recordAuditEvent({
+      userId: params.userId,
+      action: "STEP_UP_OTP_FAILED",
+      entityType: "OtpChallenge",
+      entityId: challenge.id,
+      actorType: "USER",
+    });
+    throw new Error("OTP_INVALID");
+  }
+
+  const verifiedAt = new Date();
+  await prisma.otpChallenge.update({
+    where: { id: challenge.id },
+    data: { consumedAt: verifiedAt },
+  });
+
+  await recordAuditEvent({
+    userId: params.userId,
+    action: "STEP_UP_OTP_VERIFIED",
+    entityType: "OtpChallenge",
+    entityId: challenge.id,
+    actorType: "USER",
+  });
+
+  return { verifiedAt, challengeId: challenge.id };
 }

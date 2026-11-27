@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { emailSchema, otpCodeSchema, verifyEmailOtp } from "@/lib/auth/otp";
 import { setSessionCookie } from "@/lib/auth/session";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+} from "@/lib/security/rate-limit";
+import { getRateLimitClientKey } from "@/lib/security/sanitize";
 
 const verifyOtpBodySchema = z.object({
   email: emailSchema,
@@ -11,6 +16,16 @@ const verifyOtpBodySchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit(getRateLimitClientKey(request, "auth-verify-otp"), {
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 15,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "OTP_MAX_ATTEMPTS_EXCEEDED" },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
   try {
     const json = await request.json();
     const parsed = verifyOtpBodySchema.safeParse(json);

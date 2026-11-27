@@ -104,8 +104,70 @@ Phase 1: Planning, Education, and Monthly Progress Tracking (No money movement)
 
 ### Open Questions
 
-- None blocking; ready for Privacy Center (Export-My-Data, Delete-My-Data, ConsentLog/AuditLog viewer) next.
+- Task 9 complete; continuing with Tasks 10–12 (Action Card OTP flow, Settings/Privacy Center, Scheduled Notifications, Partner Sandbox, Security Hardening, E2E, `COMPLIANCE.md`).
 
 ### Next Step
 
-- **Task 10**: Build Privacy Center (`ConsentLog` & `AuditLog` viewer, Export-My-Data JSON, Delete-My-Data cascade flow) and final end-to-end polish.
+- See **Tasks 10–12** below.
+
+---
+
+## Tasks 10–12 — Action Card Approval, Settings, Scheduled Jobs, Partner Sandbox, Security Hardening & Compliance
+
+### Completed
+
+- **Reusable Action Card Approval Flow + OTP & Snapshot Logging**:
+  - Added `ActionProposal` model, `ActionProposalType`, `ActionProposalStatus`, and notification preference flags to `prisma/schema.prisma`.
+  - Built deterministic proposal engine (`lib/actions/proposals.ts`, `lib/actions/proposals.test.ts`), OTP step-up verification (`lib/auth/otp.ts`, `app/api/actions/otp/route.ts`), proposal creation/history (`app/api/actions/propose/route.ts`), decision & snapshot persistence (`app/api/actions/decide/route.ts`), and reusable `<ActionApprovalCard />` (`components/actions/action-approval-card.tsx`).
+  - Wired Action Cards into Chat goal updates (`components/chat/buddy-chat-view.tsx`), Dashboard saving target updates (`components/dashboard/dashboard-view.tsx`), and What-If "Adopt as Active Plan" scenario adoption (`components/what-if/what-if-lab.tsx`).
+- **Settings & Privacy Center (`/settings`)**:
+  - Built `app/[locale]/settings/page.tsx`, `components/settings/settings-view.tsx`, `app/api/privacy/consents/route.ts`, `app/api/privacy/export/route.ts` (decrypted full JSON export), and `app/api/privacy/delete/route.ts` (phrase + OTP verified cascade delete with anonymized `PRIVACY_ACCOUNT_DELETED` audit record).
+- **Scheduled Notification Jobs**:
+  - Added deterministic trigger evaluator `evaluateScheduledNotifications` (`lib/finance/notifications-schedule.ts`, `lib/finance/notifications-schedule.test.ts`) for monthly review, check-in reminders, off-track alerts, and March 31 tax deadlines.
+  - Added LLM phrasing wrapper (`lib/ai/notifications.ts`) grounded strictly in deterministic trigger facts + pluggable mailer (`lib/notifications/mailer.ts`) + `/api/jobs/run-notifications` + `/api/notifications`.
+- **Phase 2 Mock Partner Interfaces (`/lib/partners`)**:
+  - Defined `KycProvider`, `AccountAggregatorProvider`, `MandateSetupProvider`, and `MutualFundSipProvider` interfaces + mock-only implementations (`lib/partners/types.ts`, `lib/partners/mocks.ts`, `lib/partners/index.ts`, `lib/partners/partners.test.ts`), `/api/partners/sandbox`, and `/[locale]/invest-preview` ("Ready to invest — Licensed Partner Flow Preview") with zero real payment logic.
+- **Security Hardening Pass**:
+  - Encrypted additional sensitive labels (`Debt.labelEncrypted`, `Goal.titleEncrypted`, `Scenario.descriptionEncrypted`) in `prisma/schema.prisma` and `lib/onboarding/persistence.ts`.
+  - Added sliding-window rate limiting (`lib/security/rate-limit.ts`), input sanitization & error redaction (`lib/security/sanitize.ts`, `lib/security/security.test.ts`), and strict HTTP security headers in `next.config.ts` (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`).
+- **End-to-End Tests & Compliance Documentation**:
+  - Updated `tests/e2e/chat.spec.ts` and created `tests/e2e/full-journey-and-approval.spec.ts` covering onboarding, dashboard, life event, check-in, chat, Action Card OTP approval, Partner Sandbox, and Settings export/delete.
+  - Generated `COMPLIANCE.md` covering disclaimers, consent copy, privacy policy points, SEBI/AMFI/RBI AA/DPDP lawyer review checklist, and remaining risks.
+
+### Files Changed
+
+- `prisma/schema.prisma`, `next.config.ts`, `COMPLIANCE.md`, `PROGRESS.md`
+- `lib/actions/proposals.ts`, `lib/actions/proposals.test.ts`, `lib/auth/otp.ts`, `lib/onboarding/persistence.ts`
+- `lib/security/rate-limit.ts`, `lib/security/sanitize.ts`, `lib/security/security.test.ts`
+- `lib/finance/notifications-schedule.ts`, `lib/finance/notifications-schedule.test.ts`, `lib/finance/index.ts`, `lib/ai/notifications.ts`, `lib/notifications/mailer.ts`
+- `lib/partners/types.ts`, `lib/partners/mocks.ts`, `lib/partners/index.ts`, `lib/partners/partners.test.ts`
+- `app/api/actions/propose/route.ts`, `app/api/actions/otp/route.ts`, `app/api/actions/decide/route.ts`
+- `app/api/privacy/consents/route.ts`, `app/api/privacy/export/route.ts`, `app/api/privacy/delete/route.ts`
+- `app/api/jobs/run-notifications/route.ts`, `app/api/notifications/route.ts`, `app/api/partners/sandbox/route.ts`
+- `app/api/auth/request-otp/route.ts`, `app/api/auth/verify-otp/route.ts`, `app/api/chat/route.ts`
+- `components/ui/badge.tsx`, `components/actions/action-approval-card.tsx`, `components/settings/settings-view.tsx`, `components/partners/ready-to-invest-view.tsx`
+- `components/chat/buddy-chat-view.tsx`, `components/dashboard/dashboard-view.tsx`, `components/what-if/what-if-lab.tsx`
+- `app/[locale]/settings/page.tsx`, `app/[locale]/invest-preview/page.tsx`, `tests/e2e/chat.spec.ts`, `tests/e2e/full-journey-and-approval.spec.ts`
+
+### Tests & Checks
+
+- `npx prisma validate && npx prisma generate`: Passing
+- `npm run format:check`: Passing
+- `npm run typecheck`: Passing
+- `npm run lint`: Passing (0 errors, 0 warnings)
+- `npm run evals`: Passing (`2` test files, `6` tests)
+- `npm test` (`vitest run`): Passing (`24` test files, `66` tests)
+- Playwright E2E specs (`tests/e2e/*.spec.ts`): Written/updated (`chat.spec.ts`, `full-journey-and-approval.spec.ts`, etc.); browser execution requires installing Playwright Chromium (`npx playwright install chromium`).
+
+### Decisions Made
+
+- **Step-Up OTP in DB + Stateless Preview**: Sensitive Action Cards and data deletion support both PostgreSQL `OtpChallenge` and HMAC-signed stateless OTP tokens in non-production preview mode so real 6-digit OTP verification works reliably in E2E and demo setups.
+- **No Real Execution in Phase 1**: All `/lib/partners` implementations strictly expose `isMock: true` and `realMoneyMovement: false`.
+
+### Open Questions
+
+- Install Playwright Chromium locally (`npx playwright install chromium`) and run `prisma migrate dev` against PostgreSQL before deploying Phase 1 staging.
+
+### Next Step
+
+- Review `COMPLIANCE.md` with Indian fintech/SEBI legal counsel, run `npm run test:e2e` after `npx playwright install chromium`, and configure production Redis rate limiting + transactional email provider before launch.

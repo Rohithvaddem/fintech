@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { emailSchema, requestEmailOtp } from "@/lib/auth/otp";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+} from "@/lib/security/rate-limit";
+import { getRateLimitClientKey } from "@/lib/security/sanitize";
 
 const requestOtpBodySchema = z.object({
   email: emailSchema,
@@ -8,6 +13,16 @@ const requestOtpBodySchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit(getRateLimitClientKey(request, "auth-req-otp"), {
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 10,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "TOO_MANY_OTP_REQUESTS" },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
   try {
     const json = await request.json();
     const parsed = requestOtpBodySchema.safeParse(json);
