@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Bot,
@@ -175,9 +176,9 @@ export function BuddyChatView() {
           prev.length > 0
             ? prev
             : evaluateProactiveNudges({
-                plan: loadedPlan!,
-                currentMonthKey,
-              })
+              plan: loadedPlan!,
+              currentMonthKey,
+            })
         );
       }
     }
@@ -298,10 +299,10 @@ export function BuddyChatView() {
           const rawSnaps = window.localStorage.getItem(SNAPSHOT_STORAGE_KEY);
           const prevSnaps = rawSnaps
             ? (JSON.parse(rawSnaps) as Array<{
-                monthKey: string;
-                totalScore: number;
-                actualMonthlySavingInr?: number;
-              }>)
+              monthKey: string;
+              totalScore: number;
+              actualMonthlySavingInr?: number;
+            }>)
             : [];
           const nextSnaps = [
             ...prevSnaps.filter((s) => s.monthKey !== monthKey),
@@ -327,8 +328,8 @@ export function BuddyChatView() {
   const quickPrompts = t.raw("quickPrompts") as string[];
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50">
-      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/95 backdrop-blur-sm">
+    <div className="min-h-screen flex flex-col bg-transparent">
+      <header className="sticky top-0 z-20 border-b border-white/70 bg-white/80 backdrop-blur-lg">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-2.5">
@@ -371,31 +372,47 @@ export function BuddyChatView() {
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <Badge className="mb-2">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              {tCommon("phase1Badge")}
-            </Badge>
-            <h1 className="text-2xl font-semibold text-zinc-950">
-              {t("title")}
-            </h1>
-            <p className="mt-1 text-sm text-zinc-600">{t("subtitle")}</p>
+        <Card className="p-4 sm:p-5 bg-gradient-to-r from-violet-50/90 via-white/90 to-emerald-50/90">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3.5">
+              <div className="fb-float-slow h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-white shadow-md">
+                <Image
+                  src="/art/buddy-mascot.jpg"
+                  alt="FutureBuddy companion mascot"
+                  width={128}
+                  height={128}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div>
+                <Badge className="mb-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {tCommon("phase1Badge")}
+                </Badge>
+                <h1 className="text-xl sm:text-2xl font-bold text-zinc-950">
+                  {t("title")}
+                </h1>
+                <p className="mt-0.5 text-xs sm:text-sm text-zinc-600">
+                  {t("subtitle")}
+                </p>
+              </div>
+            </div>
+            {draft ? (
+              <Button
+                type="button"
+                onClick={() => {
+                  setCheckInOpen(true);
+                  setCheckInStep(1);
+                  setCheckInResult(null);
+                }}
+              >
+                <CalendarCheck className="h-4 w-4" />
+                {t("startCheckIn")}
+              </Button>
+            ) : null}
           </div>
-          {draft ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setCheckInOpen(true);
-                setCheckInStep(1);
-                setCheckInResult(null);
-              }}
-            >
-              <CalendarCheck className="h-4 w-4" />
-              {t("startCheckIn")}
-            </Button>
-          ) : null}
-        </div>
+        </Card>
 
         {/* Deterministic Proactive Nudges */}
         {nudges.length > 0 ? (
@@ -787,16 +804,14 @@ export function BuddyChatView() {
               messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`flex flex-col gap-1.5 ${
-                    msg.role === "user" ? "items-end" : "items-start"
-                  }`}
+                  className={`flex flex-col gap-1.5 ${msg.role === "user" ? "items-end" : "items-start"
+                    }`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                      msg.role === "user"
-                        ? "bg-emerald-700 text-white"
-                        : "bg-white border border-zinc-200 text-zinc-900"
-                    }`}
+                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${msg.role === "user"
+                      ? "bg-emerald-700 text-white"
+                      : "bg-white border border-zinc-200 text-zinc-900"
+                      }`}
                   >
                     <div className="flex items-center gap-1.5 mb-1 text-[11px] opacity-75">
                       {msg.role === "user" ? (
@@ -834,73 +849,73 @@ export function BuddyChatView() {
 
                   {msg.pendingProposal && draft
                     ? (() => {
-                        const built = buildActionProposal({
-                          draft,
-                          locale,
-                          payload: {
-                            actionType: "EDIT_GOAL",
-                            goalId: msg.pendingProposal.goalId,
-                            newTargetTodayInr:
-                              msg.pendingProposal.newTargetTodayInr,
-                            newYearsToGoal: msg.pendingProposal.newYearsToGoal,
-                          },
-                        });
-                        return (
-                          <div className="max-w-[92%]">
-                            <ActionApprovalCard
-                              proposal={{
-                                proposalId: `chat-prop-${msg.id}`,
-                                createdAt: "2026-01-01T00:00:00.000Z",
-                                actionType: built.actionType,
-                                title: built.title,
-                                whatSummary: built.whatSummary,
-                                whySummary: built.whySummary,
-                                requiresOtp: built.requiresOtp,
-                                otpReason: built.otpReason,
-                                impact: built.impact,
-                                risks: built.risks,
-                                payload: built.payload,
-                              }}
-                              onboardingDraft={draft}
-                              onApproved={(res) => {
-                                if (res.updatedDraft) {
-                                  setDraft(res.updatedDraft);
-                                  try {
-                                    window.localStorage.setItem(
-                                      DRAFT_STORAGE_KEY,
-                                      JSON.stringify(res.updatedDraft)
-                                    );
-                                  } catch {
-                                    // Ignore
-                                  }
+                      const built = buildActionProposal({
+                        draft,
+                        locale,
+                        payload: {
+                          actionType: "EDIT_GOAL",
+                          goalId: msg.pendingProposal.goalId,
+                          newTargetTodayInr:
+                            msg.pendingProposal.newTargetTodayInr,
+                          newYearsToGoal: msg.pendingProposal.newYearsToGoal,
+                        },
+                      });
+                      return (
+                        <div className="max-w-[92%]">
+                          <ActionApprovalCard
+                            proposal={{
+                              proposalId: `chat-prop-${msg.id}`,
+                              createdAt: "2026-01-01T00:00:00.000Z",
+                              actionType: built.actionType,
+                              title: built.title,
+                              whatSummary: built.whatSummary,
+                              whySummary: built.whySummary,
+                              requiresOtp: built.requiresOtp,
+                              otpReason: built.otpReason,
+                              impact: built.impact,
+                              risks: built.risks,
+                              payload: built.payload,
+                            }}
+                            onboardingDraft={draft}
+                            onApproved={(res) => {
+                              if (res.updatedDraft) {
+                                setDraft(res.updatedDraft);
+                                try {
+                                  window.localStorage.setItem(
+                                    DRAFT_STORAGE_KEY,
+                                    JSON.stringify(res.updatedDraft)
+                                  );
+                                } catch {
+                                  // Ignore
                                 }
-                                if (res.plan) setPlan(res.plan);
-                                setMessages((prev) => [
-                                  ...prev.map((m) =>
-                                    m.id === msg.id
-                                      ? { ...m, pendingProposal: null }
-                                      : m
-                                  ),
-                                  {
-                                    id: `confirmed-${msg.id}`,
-                                    role: "assistant",
-                                    content: t("proposalConfirmed"),
-                                  },
-                                ]);
-                              }}
-                              onRejected={() => {
-                                setMessages((prev) =>
-                                  prev.map((m) =>
-                                    m.id === msg.id
-                                      ? { ...m, pendingProposal: null }
-                                      : m
-                                  )
-                                );
-                              }}
-                            />
-                          </div>
-                        );
-                      })()
+                              }
+                              if (res.plan) setPlan(res.plan);
+                              setMessages((prev) => [
+                                ...prev.map((m) =>
+                                  m.id === msg.id
+                                    ? { ...m, pendingProposal: null }
+                                    : m
+                                ),
+                                {
+                                  id: `confirmed-${msg.id}`,
+                                  role: "assistant",
+                                  content: t("proposalConfirmed"),
+                                },
+                              ]);
+                            }}
+                            onRejected={() => {
+                              setMessages((prev) =>
+                                prev.map((m) =>
+                                  m.id === msg.id
+                                    ? { ...m, pendingProposal: null }
+                                    : m
+                                )
+                              );
+                            }}
+                          />
+                        </div>
+                      );
+                    })()
                     : null}
                 </div>
               ))

@@ -192,3 +192,14 @@ Phase 1: Planning, Education, and Monthly Progress Tracking (No money movement)
 - `npm run lint`: Passing (`0` errors, `0` warnings)
 - `npm run evals`: Passing (`2` test files, `6` tests)
 - `npm test` (`vitest run`): Passing (`24` test files, `67` tests)
+
+---
+
+## Task 14 — Colorful Fluidic Art-Driven Website Redesign
+
+### Completed
+
+- **Custom Generated Artwork (`public/art/*` & `docs/art/*`)**:
+  - Added 4 custom illustrations: `hero-wealth.jpg`, `investment-garden.jpg`, `goal-dreams.jpg`, and `buddy-mascot.jpg`.
+- **Whole-App Fluidic Pastel Theme (`app/globals.css`, `app/[locale]/layout.tsx`, `components/ui/card.tsx`, `components/ui/button.tsx`, `components/ui/badge.tsx`)**:
+  - Replaced cold neutral grays with warm cream/coral/mint/lavender fluidic gradients, ambient morphing aurora blobs (`.fb-blob`), wavy SVG dividers, glassmorphic cards, colorful gradient buttons/badges, and `bg-transparent` page wrappers across all 7 app views (`onboarding`, `dashboard`, `what-if`, `compare`, `chat`, `invest-preview`, `settings`) plus `app/[locale]/page.tsx`, `futurebuddy-preview.html`, and `docs/index.html`.

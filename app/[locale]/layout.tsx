@@ -32,7 +32,15 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} className="h-full antialiased">
-      <body className="min-h-full bg-zinc-50 text-zinc-900 font-sans flex flex-col">
+      <body className="relative min-h-full text-zinc-900 font-sans flex flex-col">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        >
+          <div className="fb-blob absolute -top-24 -left-20 h-96 w-96 bg-gradient-to-br from-amber-200/55 via-rose-200/45 to-orange-100/40 blur-3xl" />
+          <div className="fb-blob absolute top-1/4 -right-24 h-[26rem] w-[26rem] bg-gradient-to-bl from-emerald-200/50 via-teal-200/45 to-cyan-100/40 blur-3xl" />
+          <div className="fb-blob absolute bottom-0 left-1/3 h-80 w-80 bg-gradient-to-tr from-violet-200/45 via-fuchsia-100/40 to-sky-200/45 blur-3xl" />
+        </div>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
         </NextIntlClientProvider>

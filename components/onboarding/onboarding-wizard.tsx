@@ -220,7 +220,7 @@ export function OnboardingWizard() {
         return res.success
           ? null
           : (res.error.issues[0]?.message ??
-              "Please include at least one goal");
+            "Please include at least one goal");
       }
       case 6: {
         const res = riskStepSchema.safeParse(state.risk);
@@ -356,7 +356,7 @@ export function OnboardingWizard() {
     draft.expenses.lifestyleMonthlyExpensesInr;
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
@@ -409,13 +409,12 @@ export function OnboardingWizard() {
                       updateDraft((prev) => ({ ...prev, currentStep: idx }));
                     }
                   }}
-                  className={`shrink-0 rounded-full px-2.5 py-1 font-medium transition-colors ${
-                    isCurrent
-                      ? "bg-emerald-700 text-white"
-                      : isVisited
-                        ? "bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                        : "bg-zinc-100 text-zinc-400"
-                  }`}
+                  className={`shrink-0 rounded-full px-2.5 py-1 font-medium transition-colors ${isCurrent
+                    ? "bg-emerald-700 text-white"
+                    : isVisited
+                      ? "bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                      : "bg-zinc-100 text-zinc-400"
+                    }`}
                 >
                   {idx + 1}. {t(`steps.${key}`)}
                 </button>
@@ -625,11 +624,10 @@ export function OnboardingWizard() {
                             income: { ...prev.income, employmentType: emp },
                           }))
                         }
-                        className={`rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-colors ${
-                          active
-                            ? "border-emerald-700 bg-emerald-50 text-emerald-950"
-                            : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
-                        }`}
+                        className={`rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-colors ${active
+                          ? "border-emerald-700 bg-emerald-50 text-emerald-950"
+                          : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+                          }`}
                       >
                         {t(`income.employmentTypes.${emp}`)}
                       </button>
@@ -1649,11 +1647,10 @@ export function OnboardingWizard() {
                                 risk: { ...prev.risk, [item.key]: scoreValue },
                               }))
                             }
-                            className={`rounded-xl border p-2.5 text-left text-xs leading-snug transition-colors ${
-                              active
-                                ? "border-emerald-700 bg-emerald-50 font-semibold text-emerald-950"
-                                : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
-                            }`}
+                            className={`rounded-xl border p-2.5 text-left text-xs leading-snug transition-colors ${active
+                              ? "border-emerald-700 bg-emerald-50 font-semibold text-emerald-950"
+                              : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+                              }`}
                           >
                             {labelText}
                           </button>

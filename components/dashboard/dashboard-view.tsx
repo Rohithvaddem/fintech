@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
   CalendarCheck,
@@ -306,7 +307,7 @@ export function DashboardView() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
@@ -387,25 +388,39 @@ export function DashboardView() {
           </Card>
         ) : (
           <>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <Badge className="mb-2">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  {tCommon("phase1Badge")}
-                </Badge>
-                <h1 className="text-2xl font-semibold text-zinc-950 sm:text-3xl">
-                  {t("title")}
-                </h1>
-                <p className="mt-1 text-sm text-zinc-600">{t("subtitle")}</p>
+            <Card className="overflow-hidden p-5 sm:p-6 bg-gradient-to-r from-amber-50/90 via-white/90 to-emerald-50/90">
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="space-y-1.5">
+                  <Badge>
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    {tCommon("phase1Badge")}
+                  </Badge>
+                  <h1 className="text-2xl font-bold text-zinc-950 sm:text-3xl">
+                    {t("title")}
+                  </h1>
+                  <p className="text-sm text-zinc-600">{t("subtitle")}</p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="hidden sm:block w-36 overflow-hidden rounded-2xl border-2 border-white shadow-sm">
+                    <Image
+                      src="/art/goal-dreams.jpg"
+                      alt="Colorful goals illustration"
+                      width={320}
+                      height={190}
+                      unoptimized
+                      className="h-auto w-full object-cover"
+                    />
+                  </div>
+                  <Link
+                    href="/onboarding"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl border border-teal-200 bg-white/90 px-4 text-sm font-semibold text-teal-900 hover:bg-teal-50"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" />
+                    {t("editPlan")}
+                  </Link>
+                </div>
               </div>
-              <Link
-                href="/onboarding"
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                {t("editPlan")}
-              </Link>
-            </div>
+            </Card>
 
             {/* Animated Plan Health Score + Top 3 "+X points" Action Cards */}
             <HealthScoreCard healthScore={liveHealthScore} />

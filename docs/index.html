@@ -42,9 +42,113 @@
           "Noto Sans Devanagari",
           "Noto Sans Telugu",
           sans-serif;
-        background: var(--bg);
+        background:
+          radial-gradient(
+            circle at 10% 8%,
+            rgba(254, 215, 170, 0.52),
+            transparent 38%
+          ),
+          radial-gradient(
+            circle at 90% 14%,
+            rgba(167, 243, 208, 0.5),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 75% 78%,
+            rgba(221, 214, 254, 0.5),
+            transparent 44%
+          ),
+          radial-gradient(
+            circle at 15% 84%,
+            rgba(186, 230, 253, 0.5),
+            transparent 40%
+          ),
+          #fffaf5;
         color: var(--text);
         line-height: 1.55;
+        overflow-x: hidden;
+      }
+
+      .aurora {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .blob {
+        position: absolute;
+        filter: blur(55px);
+        opacity: 0.58;
+        animation: blobMorph 14s ease-in-out infinite;
+      }
+
+      .blob-1 {
+        top: -90px;
+        left: -80px;
+        width: 380px;
+        height: 380px;
+        background: linear-gradient(135deg, #fed7aa, #fecdd3);
+      }
+
+      .blob-2 {
+        top: 22%;
+        right: -90px;
+        width: 420px;
+        height: 420px;
+        background: linear-gradient(135deg, #99f6e4, #bae6fd);
+        animation-delay: -5s;
+      }
+
+      .blob-3 {
+        bottom: -60px;
+        left: 28%;
+        width: 360px;
+        height: 360px;
+        background: linear-gradient(135deg, #ddd6fe, #fbcfe8);
+        animation-delay: -9s;
+      }
+
+      @keyframes blobMorph {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+          border-radius: 42% 58% 64% 36% / 44% 36% 64% 56%;
+        }
+        50% {
+          transform: translate(18px, -14px) scale(1.06);
+          border-radius: 58% 42% 38% 62% / 56% 62% 38% 44%;
+        }
+      }
+
+      @keyframes floatArt {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-9px);
+        }
+      }
+
+      .art-frame {
+        overflow: hidden;
+        border-radius: 26px;
+        border: 4px solid rgba(255, 255, 255, 0.92);
+        box-shadow: 0 20px 44px -16px rgba(249, 115, 22, 0.25);
+        background: #fff;
+      }
+
+      .art-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+      }
+
+      .art-float {
+        animation: floatArt 5.5s ease-in-out infinite;
       }
 
       /* Scroll progress & reveal animations */
@@ -200,13 +304,15 @@
       }
 
       .btn-primary {
-        background: var(--emerald);
-        border-color: var(--emerald);
+        background: linear-gradient(135deg, #059669, #0d9488, #0891b2);
+        border-color: transparent;
         color: #fff;
+        box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.45);
       }
 
       .btn-primary:hover {
-        background: var(--emerald-dark);
+        filter: brightness(1.06);
+        transform: translateY(-1px);
       }
 
       .container {
@@ -222,20 +328,20 @@
       }
 
       .hero {
-        border: 1px solid var(--emerald-border);
-        border-radius: 24px;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        border-radius: 30px;
         padding: 28px;
         background: linear-gradient(
           135deg,
-          #ffffff 0%,
-          #ecfdf5 55%,
-          #f8fafc 100%
+          rgba(255, 251, 235, 0.94) 0%,
+          rgba(255, 255, 255, 0.9) 48%,
+          rgba(236, 253, 245, 0.94) 100%
         );
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
         gap: 24px;
         align-items: center;
-        box-shadow: 0 8px 24px rgba(4, 120, 87, 0.06);
+        box-shadow: 0 22px 48px -18px rgba(16, 185, 129, 0.22);
       }
 
       .badge {
@@ -296,14 +402,15 @@
       }
 
       .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        border-radius: 24px;
         padding: 20px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        box-shadow: 0 12px 32px -14px rgba(13, 148, 136, 0.18);
         transition:
-          transform 0.2s ease,
-          box-shadow 0.2s ease;
+          transform 0.22s ease,
+          box-shadow 0.22s ease;
       }
 
       .card-hover:hover {
@@ -539,6 +646,11 @@
     </style>
   </head>
   <body>
+    <div class="aurora" aria-hidden="true">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
     <header>
       <div class="header-inner">
         <a href="#top" class="brand">
@@ -605,26 +717,55 @@
           </div>
         </div>
 
-        <div class="hero-kpis">
-          <div class="kpi-tile">
-            <div class="stat-label" id="kpiHealthLbl">Live Health Score</div>
-            <div class="stat-value" id="heroHealth">—</div>
-            <div class="stat-sub">5 pillars · 20 pts each</div>
+        <div style="display: grid; gap: 16px">
+          <div
+            class="art-frame art-float"
+            style="max-width: 400px; margin: 0 auto"
+          >
+            <img
+              src="art/hero-wealth.jpg"
+              alt="Cheerful colorful Indian money planning artwork"
+              onerror="
+                this.onerror = null;
+                this.src = 'public/art/hero-wealth.jpg';
+              "
+            />
           </div>
-          <div class="kpi-tile">
-            <div class="stat-label" id="kpiSipLbl">Base Monthly SIP</div>
-            <div class="stat-value" id="heroSip">—</div>
-            <div class="stat-sub" id="heroBandTag">—</div>
-          </div>
-          <div class="kpi-tile">
-            <div class="stat-label" id="kpiEmergLbl">Emergency Target (6m)</div>
-            <div class="stat-value" id="heroEmergency">—</div>
-            <div class="stat-sub" id="heroEmergencyPct">—</div>
-          </div>
-          <div class="kpi-tile">
-            <div class="stat-label" id="kpiTaxLbl">Old Regime Headroom</div>
-            <div class="stat-value" id="heroTax">—</div>
-            <div class="stat-sub" id="heroDaysLeft">—</div>
+          <div class="hero-kpis">
+            <div
+              class="kpi-tile"
+              style="background: linear-gradient(135deg, #ecfdf5, #ffffff)"
+            >
+              <div class="stat-label" id="kpiHealthLbl">Live Health Score</div>
+              <div class="stat-value" id="heroHealth">—</div>
+              <div class="stat-sub">5 pillars · 20 pts each</div>
+            </div>
+            <div
+              class="kpi-tile"
+              style="background: linear-gradient(135deg, #fffbeb, #ffffff)"
+            >
+              <div class="stat-label" id="kpiSipLbl">Base Monthly SIP</div>
+              <div class="stat-value" id="heroSip">—</div>
+              <div class="stat-sub" id="heroBandTag">—</div>
+            </div>
+            <div
+              class="kpi-tile"
+              style="background: linear-gradient(135deg, #f0f9ff, #ffffff)"
+            >
+              <div class="stat-label" id="kpiEmergLbl">
+                Emergency Target (6m)
+              </div>
+              <div class="stat-value" id="heroEmergency">—</div>
+              <div class="stat-sub" id="heroEmergencyPct">—</div>
+            </div>
+            <div
+              class="kpi-tile"
+              style="background: linear-gradient(135deg, #f5f3ff, #ffffff)"
+            >
+              <div class="stat-label" id="kpiTaxLbl">Old Regime Headroom</div>
+              <div class="stat-value" id="heroTax">—</div>
+              <div class="stat-sub" id="heroDaysLeft">—</div>
+            </div>
           </div>
         </div>
       </section>
@@ -885,21 +1026,62 @@
       </section>
 
       <!-- SECTION 2: INDIAN INVESTMENT BENCHMARKS -->
-      <section id="investments" class="reveal" style="display: grid; gap: 16px">
-        <div>
-          <span class="badge">Verified India Planning Benchmarks</span>
-          <h2 style="margin-top: 8px" id="investTitle">
-            Indian Investment Buckets, Return Assumptions & Post-Tax Reality
-          </h2>
-          <p class="muted" id="investSub">
-            Prudent financial planning pairs goal horizon with realistic return
-            ranges—discounting fixed income by tax slabs and cutting historical
-            equity highs for safety.
-          </p>
+      <section id="investments" class="reveal" style="display: grid; gap: 18px">
+        <div
+          class="card"
+          style="
+            background: linear-gradient(
+              135deg,
+              rgba(240, 249, 255, 0.92),
+              rgba(255, 255, 255, 0.9),
+              rgba(255, 251, 235, 0.92)
+            );
+          "
+        >
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+              gap: 20px;
+              align-items: center;
+            "
+          >
+            <div class="art-frame">
+              <img
+                src="art/investment-garden.jpg"
+                alt="Colorful illustration of short, medium, and long term Indian wealth stages"
+                onerror="
+                  this.onerror = null;
+                  this.src = 'public/art/investment-garden.jpg';
+                "
+              />
+            </div>
+            <div>
+              <span class="badge">Verified India Planning Benchmarks</span>
+              <h2 style="margin-top: 10px" id="investTitle">
+                Indian Investment Buckets, Return Assumptions &amp; Post-Tax
+                Reality
+              </h2>
+              <p class="muted" id="investSub" style="margin-bottom: 0">
+                Prudent financial planning pairs goal horizon with realistic
+                return ranges—discounting fixed income by tax slabs and cutting
+                historical equity highs for safety.
+              </p>
+            </div>
+          </div>
         </div>
 
         <div class="grid-3">
-          <div class="card card-hover">
+          <div
+            class="card card-hover"
+            style="
+              background: linear-gradient(
+                135deg,
+                rgba(240, 249, 255, 0.92),
+                rgba(255, 255, 255, 0.92)
+              );
+            "
+          >
             <span
               class="badge"
               style="
@@ -1004,16 +1186,48 @@
       </section>
 
       <!-- SECTION 3: PRIORITY WATERFALL & WORKFLOW -->
-      <section id="workflow" class="reveal" style="display: grid; gap: 16px">
-        <div>
-          <span class="badge">Priority Waterfall &amp; Architecture</span>
-          <h2 style="margin-top: 8px">
-            Strict Safety-First Order &amp; Step-Up Approvals
-          </h2>
+      <section id="workflow" class="reveal" style="display: grid; gap: 18px">
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 20px;
+            align-items: center;
+          "
+        >
+          <div>
+            <span class="badge">Priority Waterfall &amp; Life Dreams</span>
+            <h2 style="margin-top: 8px">
+              Strict Safety-First Order &amp; Step-Up Approvals
+            </h2>
+            <p class="muted" style="margin-bottom: 0">
+              Protect emergencies and high-cost debt first, then fund joyful
+              life milestones with Low/Base/High visibility.
+            </p>
+          </div>
+          <div class="art-frame" style="max-width: 420px; margin-left: auto">
+            <img
+              src="art/goal-dreams.jpg"
+              alt="Playful pastel life goals collage illustration"
+              onerror="
+                this.onerror = null;
+                this.src = 'public/art/goal-dreams.jpg';
+              "
+            />
+          </div>
         </div>
 
         <div class="grid-4">
-          <div class="card card-hover">
+          <div
+            class="card card-hover"
+            style="
+              background: linear-gradient(
+                135deg,
+                rgba(236, 253, 245, 0.92),
+                #fff
+              );
+            "
+          >
             <strong style="color: var(--emerald)">1. Emergency Cushion</strong>
             <p class="muted" style="margin-top: 6px; margin-bottom: 0">
               Funds 6 months of living expenses first with 25/50/75/100%
@@ -1076,12 +1290,54 @@
 
       <!-- SECTION 5: CHAT BUDDY PREVIEW -->
       <section id="chat" class="reveal">
-        <div class="card">
-          <h2 id="chatTitle">FutureBuddy Preview Chat</h2>
-          <p class="muted" id="chatSub">
-            Try a quick prompt or ask a question (reflects live calculated
-            figures above + Phase 1 guardrails).
-          </p>
+        <div
+          class="card"
+          style="
+            background: linear-gradient(
+              135deg,
+              rgba(245, 243, 255, 0.88),
+              rgba(255, 255, 255, 0.92),
+              rgba(236, 253, 245, 0.88)
+            );
+          "
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 14px;
+              margin-bottom: 10px;
+              flex-wrap: wrap;
+            "
+          >
+            <div
+              class="art-frame art-float"
+              style="
+                width: 72px;
+                height: 72px;
+                border-radius: 20px;
+                flex-shrink: 0;
+              "
+            >
+              <img
+                src="art/buddy-mascot.jpg"
+                alt="FutureBuddy friendly mascot"
+                onerror="
+                  this.onerror = null;
+                  this.src = 'public/art/buddy-mascot.jpg';
+                "
+              />
+            </div>
+            <div>
+              <h2 id="chatTitle" style="margin-bottom: 2px">
+                FutureBuddy Preview Chat
+              </h2>
+              <p class="muted" id="chatSub" style="margin-bottom: 0">
+                Try a quick prompt or ask a question (reflects live calculated
+                figures above + Phase 1 guardrails).
+              </p>
+            </div>
+          </div>
           <div class="pill-row" style="margin-bottom: 10px">
             <button
               type="button"

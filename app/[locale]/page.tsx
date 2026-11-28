@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   ShieldCheck,
   Calculator,
@@ -36,44 +37,44 @@ export default async function HomePage({
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-30 border-b border-white/70 bg-white/80 backdrop-blur-lg shadow-[0_4px_20px_-8px_rgba(16,185,129,0.12)]">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-5">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white font-semibold">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 text-white font-bold shadow-md">
                 FB
               </div>
               <div>
-                <p className="text-sm font-semibold leading-none text-zinc-900">
+                <p className="text-sm font-bold leading-none text-zinc-900">
                   {t("brand.name")}
                 </p>
-                <p className="mt-0.5 text-xs text-zinc-500 hidden sm:block">
+                <p className="mt-0.5 text-xs text-teal-800/80 hidden sm:block">
                   {t("brand.tagline")}
                 </p>
               </div>
             </div>
-            <nav className="hidden md:flex items-center gap-3 text-xs font-medium text-zinc-600">
+            <nav className="hidden md:flex items-center gap-4 text-xs font-semibold text-zinc-700">
               <a
                 href="#investments"
-                className="hover:text-emerald-700 transition-colors"
+                className="hover:text-teal-700 transition-colors"
               >
                 Investments
               </a>
               <a
                 href="#workflow"
-                className="hover:text-emerald-700 transition-colors"
+                className="hover:text-teal-700 transition-colors"
               >
                 Workflow
               </a>
               <a
                 href="#security"
-                className="hover:text-emerald-700 transition-colors"
+                className="hover:text-teal-700 transition-colors"
               >
-                Security
+                Safety
               </a>
               <Link
                 href="/settings"
-                className="hover:text-emerald-700 transition-colors"
+                className="hover:text-teal-700 transition-colors"
               >
                 Settings
               </Link>
@@ -85,84 +86,106 @@ export default async function HomePage({
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12 space-y-16">
-        <section className="space-y-5 fb-fade-up rounded-3xl border border-emerald-200/60 bg-gradient-to-br from-white via-emerald-50/40 to-zinc-50 p-6 sm:p-10 shadow-sm">
-          <Badge>
-            <ShieldCheck className="h-3.5 w-3.5" />
-            {t("common.phase1Badge")}
-          </Badge>
+        {/* Joyful Fluidic Illustrated Hero */}
+        <section className="fb-fade-up relative overflow-hidden rounded-[2rem] border border-white/80 bg-gradient-to-br from-amber-50/90 via-white/85 to-emerald-50/90 p-6 sm:p-10 shadow-[0_20px_50px_-20px_rgba(16,185,129,0.22)]">
+          <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+            <div className="space-y-5">
+              <Badge>
+                <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                {t("common.phase1Badge")}
+              </Badge>
 
-          <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
-            {t("home.heroTitle")}
-          </h1>
+              <h1 className="text-3xl font-bold tracking-tight text-zinc-950 sm:text-5xl sm:leading-[1.12]">
+                {t("home.heroTitle")}
+              </h1>
 
-          <p className="max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg">
-            {t("home.heroSubtitle")}
-          </p>
+              <p className="max-w-xl text-base leading-relaxed text-zinc-700 sm:text-lg">
+                {t("home.heroSubtitle")}
+              </p>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link
-              href="/onboarding"
-              className="inline-flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 text-base font-medium text-white shadow-sm transition-colors hover:bg-emerald-800"
-            >
-              {t("common.getStarted")}
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex h-12 w-full sm:w-auto items-center justify-center rounded-xl border border-zinc-200 bg-white px-6 text-base font-medium text-zinc-900 transition-colors hover:bg-zinc-50"
-            >
-              {t("nav.overview")}
-            </Link>
-            <Link
-              href="/what-if"
-              className="inline-flex h-12 w-full sm:w-auto items-center justify-center rounded-xl border border-zinc-200 bg-white px-6 text-base font-medium text-zinc-900 transition-colors hover:bg-zinc-50"
-            >
-              {t("nav.whatIf")}
-            </Link>
-            <Link
-              href="/compare"
-              className="inline-flex h-12 w-full sm:w-auto items-center justify-center rounded-xl border border-zinc-200 bg-white px-6 text-base font-medium text-zinc-900 transition-colors hover:bg-zinc-50"
-            >
-              {t("nav.compare")}
-            </Link>
-            <Link
-              href="/chat"
-              className="inline-flex h-12 w-full sm:w-auto items-center justify-center rounded-xl border border-zinc-200 bg-white px-6 text-base font-medium text-zinc-900 transition-colors hover:bg-zinc-50"
-            >
-              {t("nav.chat")}
-            </Link>
-          </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/onboarding"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 px-6 text-base font-semibold text-white shadow-lg shadow-teal-600/25 transition-all hover:-translate-y-0.5 hover:brightness-105"
+                >
+                  {t("common.getStarted")}
+                </Link>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex h-12 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50/90 px-5 text-sm font-semibold text-amber-950 transition-all hover:-translate-y-0.5 hover:bg-amber-100"
+                >
+                  {t("nav.overview")}
+                </Link>
+                <Link
+                  href="/what-if"
+                  className="inline-flex h-12 items-center justify-center rounded-2xl border border-violet-200 bg-violet-50/90 px-5 text-sm font-semibold text-violet-950 transition-all hover:-translate-y-0.5 hover:bg-violet-100"
+                >
+                  {t("nav.whatIf")}
+                </Link>
+                <Link
+                  href="/compare"
+                  className="inline-flex h-12 items-center justify-center rounded-2xl border border-sky-200 bg-sky-50/90 px-5 text-sm font-semibold text-sky-950 transition-all hover:-translate-y-0.5 hover:bg-sky-100"
+                >
+                  {t("nav.compare")}
+                </Link>
+                <Link
+                  href="/chat"
+                  className="inline-flex h-12 items-center justify-center rounded-2xl border border-rose-200 bg-rose-50/90 px-5 text-sm font-semibold text-rose-950 transition-all hover:-translate-y-0.5 hover:bg-rose-100"
+                >
+                  {t("nav.chat")}
+                </Link>
+              </div>
 
-          <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4 text-sm text-emerald-950 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <span className="font-medium">{t("common.inrSampleLabel")}</span>
-            <span className="font-mono text-base font-semibold text-emerald-800">
-              {formatINR(sampleTarget, { locale: typedLocale })} (
-              {formatINRCompact(sampleTarget, { locale: typedLocale })})
-            </span>
+              <div className="rounded-2xl border border-teal-200/80 bg-white/80 backdrop-blur-sm p-4 text-sm text-teal-950 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between shadow-sm">
+                <span className="font-semibold">
+                  {t("common.inrSampleLabel")}
+                </span>
+                <span className="font-mono text-base font-bold text-teal-700">
+                  {formatINR(sampleTarget, { locale: typedLocale })} (
+                  {formatINRCompact(sampleTarget, { locale: typedLocale })})
+                </span>
+              </div>
+            </div>
+
+            <div className="fb-float-slow relative mx-auto w-full max-w-md">
+              <div className="overflow-hidden rounded-[2rem] border-4 border-white/90 bg-white shadow-[0_24px_48px_-16px_rgba(249,115,22,0.25)]">
+                <Image
+                  src="/art/hero-wealth.jpg"
+                  alt="Colorful editorial illustration of cheerful Indian money planning with home, savings tree, and floating rupee goals"
+                  width={900}
+                  height={900}
+                  unoptimized
+                  priority
+                  className="h-auto w-full object-cover"
+                />
+              </div>
+            </div>
           </div>
         </section>
 
+        {/* Colorful Pillars */}
         <section className="space-y-4 fb-reveal">
-          <h2 className="text-lg font-semibold text-zinc-900">
+          <h2 className="text-xl font-bold text-zinc-900">
             {t("home.pillarsTitle")}
           </h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Card className="space-y-2 transition-transform duration-200 hover:-translate-y-1 hover:shadow-md">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+          <div className="grid gap-5 sm:grid-cols-3">
+            <Card className="space-y-2.5 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/70 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
                 <Calculator className="h-5 w-5" />
               </div>
               <CardTitle>{t("home.pillar1Title")}</CardTitle>
               <CardDescription>{t("home.pillar1Body")}</CardDescription>
             </Card>
-            <Card className="space-y-2 transition-transform duration-200 hover:-translate-y-1 hover:shadow-md">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+            <Card className="space-y-2.5 bg-gradient-to-br from-amber-50/90 via-white to-orange-50/70 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-sm">
                 <SlidersHorizontal className="h-5 w-5" />
               </div>
               <CardTitle>{t("home.pillar2Title")}</CardTitle>
               <CardDescription>{t("home.pillar2Body")}</CardDescription>
             </Card>
-            <Card className="space-y-2 transition-transform duration-200 hover:-translate-y-1 hover:shadow-md">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
-                <Sparkles className="h-5 w-5" />
+            <Card className="space-y-2.5 bg-gradient-to-br from-violet-50/90 via-white to-fuchsia-50/70 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-sm">
+                <ShieldCheck className="h-5 w-5" />
               </div>
               <CardTitle>{t("home.pillar3Title")}</CardTitle>
               <CardDescription>{t("home.pillar3Body")}</CardDescription>
@@ -173,8 +196,8 @@ export default async function HomePage({
         <HomeScrollShowcase />
       </main>
 
-      <footer className="border-t border-zinc-200/80 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-4 text-xs leading-relaxed text-zinc-600 sm:px-6">
+      <footer className="border-t border-white/70 bg-white/80 backdrop-blur-md">
+        <div className="mx-auto max-w-6xl px-4 py-5 text-xs leading-relaxed text-zinc-600 sm:px-6">
           {t("common.phase1Notice")}
         </div>
       </footer>

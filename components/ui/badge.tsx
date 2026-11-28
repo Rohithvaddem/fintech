@@ -2,11 +2,14 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const VARIANT_CLASSES = {
-  default: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  neutral: "border-zinc-200 bg-zinc-100 text-zinc-700",
-  success: "border-emerald-300 bg-emerald-50 text-emerald-800",
-  warning: "border-amber-300 bg-amber-50 text-amber-900",
-  danger: "border-rose-300 bg-rose-50 text-rose-800",
+  default:
+    "border-teal-200/90 bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 text-teal-900",
+  neutral: "border-violet-200/80 bg-violet-50/80 text-violet-900",
+  success:
+    "border-emerald-300 bg-gradient-to-r from-emerald-50 to-lime-50 text-emerald-900",
+  warning:
+    "border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-950",
+  danger: "border-rose-300 bg-rose-50 text-rose-900",
 } as const;
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
