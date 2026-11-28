@@ -18,6 +18,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { BrandLogo } from "@/components/brand-logo";
 import { ActionApprovalCard } from "@/components/actions/action-approval-card";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useBrowserSpeech } from "@/components/chat/use-speech";
@@ -64,6 +65,9 @@ export function BuddyChatView() {
   const [messages, setMessages] = React.useState<ChatMsg[]>([]);
   const [inputText, setInputText] = React.useState("");
   const [sending, setSending] = React.useState(false);
+  const [activeAiEngine, setActiveAiEngine] = React.useState<string | null>(
+    null
+  );
   const [speakRepliesEnabled, setSpeakRepliesEnabled] = React.useState(false);
   const {
     voiceInputSupported,
@@ -176,9 +180,9 @@ export function BuddyChatView() {
           prev.length > 0
             ? prev
             : evaluateProactiveNudges({
-              plan: loadedPlan!,
-              currentMonthKey,
-            })
+                plan: loadedPlan!,
+                currentMonthKey,
+              })
         );
       }
     }
@@ -225,9 +229,19 @@ export function BuddyChatView() {
       });
       const data = (await res.json()) as {
         reply?: string;
+        provider?: string;
+        model?: string;
         toolCalls?: Array<{ name: string }>;
         pendingProposal?: PendingGoalChangeProposal | null;
       };
+
+      if (data.provider) {
+        setActiveAiEngine(
+          data.provider === "mock"
+            ? "Built-In Deterministic Buddy (set LLM_PROVIDER=gemini + GEMINI_API_KEY in .env for full Gemini)"
+            : `${data.provider} (${data.model ?? "live"})`
+        );
+      }
 
       const replyText = data.reply ?? "Let's review your plan together.";
       const assistantMsg: ChatMsg = {
@@ -299,10 +313,10 @@ export function BuddyChatView() {
           const rawSnaps = window.localStorage.getItem(SNAPSHOT_STORAGE_KEY);
           const prevSnaps = rawSnaps
             ? (JSON.parse(rawSnaps) as Array<{
-              monthKey: string;
-              totalScore: number;
-              actualMonthlySavingInr?: number;
-            }>)
+                monthKey: string;
+                totalScore: number;
+                actualMonthlySavingInr?: number;
+              }>)
             : [];
           const nextSnaps = [
             ...prevSnaps.filter((s) => s.monthKey !== monthKey),
@@ -332,13 +346,8 @@ export function BuddyChatView() {
       <header className="sticky top-0 z-20 border-b border-white/70 bg-white/80 backdrop-blur-lg">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white font-semibold">
-                FB
-              </div>
-              <span className="text-sm font-semibold text-zinc-900">
-                {tBrand("name")}
-              </span>
+            <Link href="/" className="flex items-center">
+              <BrandLogo name={tBrand("name")} size="sm" />
             </Link>
             <nav className="hidden sm:flex items-center gap-2 text-xs font-medium">
               <Link
@@ -755,6 +764,11 @@ export function BuddyChatView() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold text-zinc-500">
                 {t("quickPromptsTitle")}
+                {activeAiEngine ? (
+                  <span className="ml-2 font-normal text-teal-700">
+                    · {activeAiEngine}
+                  </span>
+                ) : null}
               </p>
               {spokenRepliesSupported ? (
                 <Button
@@ -804,14 +818,16 @@ export function BuddyChatView() {
               messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`flex flex-col gap-1.5 ${msg.role === "user" ? "items-end" : "items-start"
-                    }`}
+                  className={`flex flex-col gap-1.5 ${
+                    msg.role === "user" ? "items-end" : "items-start"
+                  }`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${msg.role === "user"
-                      ? "bg-emerald-700 text-white"
-                      : "bg-white border border-zinc-200 text-zinc-900"
-                      }`}
+                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                      msg.role === "user"
+                        ? "bg-emerald-700 text-white"
+                        : "bg-white border border-zinc-200 text-zinc-900"
+                    }`}
                   >
                     <div className="flex items-center gap-1.5 mb-1 text-[11px] opacity-75">
                       {msg.role === "user" ? (
@@ -849,73 +865,73 @@ export function BuddyChatView() {
 
                   {msg.pendingProposal && draft
                     ? (() => {
-                      const built = buildActionProposal({
-                        draft,
-                        locale,
-                        payload: {
-                          actionType: "EDIT_GOAL",
-                          goalId: msg.pendingProposal.goalId,
-                          newTargetTodayInr:
-                            msg.pendingProposal.newTargetTodayInr,
-                          newYearsToGoal: msg.pendingProposal.newYearsToGoal,
-                        },
-                      });
-                      return (
-                        <div className="max-w-[92%]">
-                          <ActionApprovalCard
-                            proposal={{
-                              proposalId: `chat-prop-${msg.id}`,
-                              createdAt: "2026-01-01T00:00:00.000Z",
-                              actionType: built.actionType,
-                              title: built.title,
-                              whatSummary: built.whatSummary,
-                              whySummary: built.whySummary,
-                              requiresOtp: built.requiresOtp,
-                              otpReason: built.otpReason,
-                              impact: built.impact,
-                              risks: built.risks,
-                              payload: built.payload,
-                            }}
-                            onboardingDraft={draft}
-                            onApproved={(res) => {
-                              if (res.updatedDraft) {
-                                setDraft(res.updatedDraft);
-                                try {
-                                  window.localStorage.setItem(
-                                    DRAFT_STORAGE_KEY,
-                                    JSON.stringify(res.updatedDraft)
-                                  );
-                                } catch {
-                                  // Ignore
+                        const built = buildActionProposal({
+                          draft,
+                          locale,
+                          payload: {
+                            actionType: "EDIT_GOAL",
+                            goalId: msg.pendingProposal.goalId,
+                            newTargetTodayInr:
+                              msg.pendingProposal.newTargetTodayInr,
+                            newYearsToGoal: msg.pendingProposal.newYearsToGoal,
+                          },
+                        });
+                        return (
+                          <div className="max-w-[92%]">
+                            <ActionApprovalCard
+                              proposal={{
+                                proposalId: `chat-prop-${msg.id}`,
+                                createdAt: "2026-01-01T00:00:00.000Z",
+                                actionType: built.actionType,
+                                title: built.title,
+                                whatSummary: built.whatSummary,
+                                whySummary: built.whySummary,
+                                requiresOtp: built.requiresOtp,
+                                otpReason: built.otpReason,
+                                impact: built.impact,
+                                risks: built.risks,
+                                payload: built.payload,
+                              }}
+                              onboardingDraft={draft}
+                              onApproved={(res) => {
+                                if (res.updatedDraft) {
+                                  setDraft(res.updatedDraft);
+                                  try {
+                                    window.localStorage.setItem(
+                                      DRAFT_STORAGE_KEY,
+                                      JSON.stringify(res.updatedDraft)
+                                    );
+                                  } catch {
+                                    // Ignore
+                                  }
                                 }
-                              }
-                              if (res.plan) setPlan(res.plan);
-                              setMessages((prev) => [
-                                ...prev.map((m) =>
-                                  m.id === msg.id
-                                    ? { ...m, pendingProposal: null }
-                                    : m
-                                ),
-                                {
-                                  id: `confirmed-${msg.id}`,
-                                  role: "assistant",
-                                  content: t("proposalConfirmed"),
-                                },
-                              ]);
-                            }}
-                            onRejected={() => {
-                              setMessages((prev) =>
-                                prev.map((m) =>
-                                  m.id === msg.id
-                                    ? { ...m, pendingProposal: null }
-                                    : m
-                                )
-                              );
-                            }}
-                          />
-                        </div>
-                      );
-                    })()
+                                if (res.plan) setPlan(res.plan);
+                                setMessages((prev) => [
+                                  ...prev.map((m) =>
+                                    m.id === msg.id
+                                      ? { ...m, pendingProposal: null }
+                                      : m
+                                  ),
+                                  {
+                                    id: `confirmed-${msg.id}`,
+                                    role: "assistant",
+                                    content: t("proposalConfirmed"),
+                                  },
+                                ]);
+                              }}
+                              onRejected={() => {
+                                setMessages((prev) =>
+                                  prev.map((m) =>
+                                    m.id === msg.id
+                                      ? { ...m, pendingProposal: null }
+                                      : m
+                                  )
+                                );
+                              }}
+                            />
+                          </div>
+                        );
+                      })()
                     : null}
                 </div>
               ))

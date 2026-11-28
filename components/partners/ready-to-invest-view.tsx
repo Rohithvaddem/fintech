@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -106,13 +107,8 @@ export function ReadyToInvestView() {
       <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white font-semibold">
-                FB
-              </div>
-              <span className="text-sm font-semibold text-zinc-900">
-                {tBrand("name")}
-              </span>
+            <Link href="/" className="flex items-center">
+              <BrandLogo name={tBrand("name")} size="sm" />
             </Link>
             <nav className="hidden sm:flex items-center gap-2 text-xs font-medium">
               <Link

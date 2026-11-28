@@ -77,4 +77,38 @@ describe("Buddy 8 deterministic tools", () => {
     });
     expect(teTurn.text).toContain("హెల్త్ స్కోర్");
   });
+
+  it("answers diverse user topics (tax, emergency cushion, debt, retirement, greeting) with distinct grounded responses", async () => {
+    const [greet, tax, emergency, retire] = await Promise.all([
+      runBuddyChatTurn({
+        userMessage: "hello what can you help me with?",
+        locale: "en",
+        toolContext: { profile: PROFILE },
+      }),
+      runBuddyChatTurn({
+        userMessage: "How much can I save under 80C and NPS tax deductions?",
+        locale: "en",
+        toolContext: { profile: PROFILE },
+      }),
+      runBuddyChatTurn({
+        userMessage: "What is my emergency fund cushion gap?",
+        locale: "en",
+        toolContext: { profile: PROFILE },
+      }),
+      runBuddyChatTurn({
+        userMessage: "Show me my retirement corpus plan",
+        locale: "en",
+        toolContext: { profile: PROFILE },
+      }),
+    ]);
+
+    expect(greet.text).toContain("FutureBuddy");
+    expect(tax.text).toContain("80C");
+    expect(tax.text).toContain("NPS");
+    expect(emergency.text.toLowerCase()).toContain("emergency fund");
+    expect(retire.text.toLowerCase()).toContain("retirement");
+    expect(
+      new Set([greet.text, tax.text, emergency.text, retire.text]).size
+    ).toBe(4);
+  });
 });

@@ -13,6 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { BrandLogo } from "@/components/brand-logo";
 import {
   ActionApprovalCard,
   type ActionProposalCardData,
@@ -312,13 +313,8 @@ export function WhatIfLab() {
       <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white font-semibold">
-                FB
-              </div>
-              <span className="text-sm font-semibold text-zinc-900">
-                {tBrand("name")}
-              </span>
+            <Link href="/" className="flex items-center">
+              <BrandLogo name={tBrand("name")} size="sm" />
             </Link>
             <nav className="hidden sm:flex items-center gap-2 text-xs font-medium">
               <Link
@@ -466,11 +462,11 @@ export function WhatIfLab() {
                                   prev.map((item, i) =>
                                     i === idx
                                       ? {
-                                          ...item,
-                                          incomeDeltaPct: parseNumeric(
-                                            e.target.value
-                                          ),
-                                        }
+                                        ...item,
+                                        incomeDeltaPct: parseNumeric(
+                                          e.target.value
+                                        ),
+                                      }
                                       : item
                                   )
                                 )
@@ -480,8 +476,8 @@ export function WhatIfLab() {
                         ) : null}
 
                         {ev.type === "JOB_LOSS" ||
-                        ev.type === "CAREER_BREAK" ||
-                        ev.type === "CUSTOM" ? (
+                          ev.type === "CAREER_BREAK" ||
+                          ev.type === "CUSTOM" ? (
                           <div>
                             <Label>{t("eventFields.durationMonths")}</Label>
                             <Input
@@ -495,11 +491,11 @@ export function WhatIfLab() {
                                   prev.map((item, i) =>
                                     i === idx
                                       ? {
-                                          ...item,
-                                          durationMonths: parseNumeric(
-                                            e.target.value
-                                          ),
-                                        }
+                                        ...item,
+                                        durationMonths: parseNumeric(
+                                          e.target.value
+                                        ),
+                                      }
                                       : item
                                   )
                                 )
@@ -522,11 +518,11 @@ export function WhatIfLab() {
                                   prev.map((item, i) =>
                                     i === idx
                                       ? {
-                                          ...item,
-                                          monthlyIncomeDeltaInr: parseNumeric(
-                                            e.target.value
-                                          ),
-                                        }
+                                        ...item,
+                                        monthlyIncomeDeltaInr: parseNumeric(
+                                          e.target.value
+                                        ),
+                                      }
                                       : item
                                   )
                                 )
@@ -547,11 +543,11 @@ export function WhatIfLab() {
                                 prev.map((item, i) =>
                                   i === idx
                                     ? {
-                                        ...item,
-                                        oneTimeCostInr: parseNumeric(
-                                          e.target.value
-                                        ),
-                                      }
+                                      ...item,
+                                      oneTimeCostInr: parseNumeric(
+                                        e.target.value
+                                      ),
+                                    }
                                     : item
                                 )
                               )
@@ -572,11 +568,11 @@ export function WhatIfLab() {
                                 prev.map((item, i) =>
                                   i === idx
                                     ? {
-                                        ...item,
-                                        monthlyExpenseDeltaInr: parseNumeric(
-                                          e.target.value
-                                        ),
-                                      }
+                                      ...item,
+                                      monthlyExpenseDeltaInr: parseNumeric(
+                                        e.target.value
+                                      ),
+                                    }
                                     : item
                                 )
                               )
@@ -597,11 +593,11 @@ export function WhatIfLab() {
                                   prev.map((item, i) =>
                                     i === idx
                                       ? {
-                                          ...item,
-                                          extraDebtEmiInr: parseNumeric(
-                                            e.target.value
-                                          ),
-                                        }
+                                        ...item,
+                                        extraDebtEmiInr: parseNumeric(
+                                          e.target.value
+                                        ),
+                                      }
                                       : item
                                   )
                                 )

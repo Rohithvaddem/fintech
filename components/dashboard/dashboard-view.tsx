@@ -12,6 +12,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { BrandLogo } from "@/components/brand-logo";
 import {
   ActionApprovalCard,
   type ActionProposalCardData,
@@ -311,13 +312,8 @@ export function DashboardView() {
       <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white font-semibold">
-                FB
-              </div>
-              <span className="text-sm font-semibold text-zinc-900">
-                {tBrand("name")}
-              </span>
+            <Link href="/" className="flex items-center">
+              <BrandLogo name={tBrand("name")} size="sm" />
             </Link>
             <nav className="hidden sm:flex items-center gap-2 text-xs font-medium">
               <Link
@@ -432,19 +428,18 @@ export function DashboardView() {
                   {t("savingComparisonTitle")}
                 </CardTitle>
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                    savingVariance >= 0
-                      ? "bg-emerald-50 text-emerald-800"
-                      : "bg-amber-50 text-amber-800"
-                  }`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${savingVariance >= 0
+                    ? "bg-emerald-50 text-emerald-800"
+                    : "bg-amber-50 text-amber-800"
+                    }`}
                 >
                   {savingVariance >= 0
                     ? t("varianceAhead", {
-                        amount: formatINR(savingVariance, { locale }),
-                      })
+                      amount: formatINR(savingVariance, { locale }),
+                    })
                     : t("varianceGap", {
-                        amount: formatINR(Math.abs(savingVariance), { locale }),
-                      })}
+                      amount: formatINR(Math.abs(savingVariance), { locale }),
+                    })}
                 </span>
               </div>
 
@@ -563,13 +558,13 @@ export function DashboardView() {
                   const progressPct =
                     goal.inflationAdjustedTargetInr > 0
                       ? Math.min(
-                          100,
-                          Math.round(
-                            (goal.existingAllocatedInr /
-                              goal.inflationAdjustedTargetInr) *
-                              100
-                          )
+                        100,
+                        Math.round(
+                          (goal.existingAllocatedInr /
+                            goal.inflationAdjustedTargetInr) *
+                          100
                         )
+                      )
                       : 100;
 
                   return (
@@ -620,11 +615,10 @@ export function DashboardView() {
                         <div>
                           <p className="text-zinc-500">{t("actualPerMonth")}</p>
                           <p
-                            className={`mt-0.5 font-mono text-sm font-semibold ${
-                              estimatedActualForGoal >= reqMonthly
-                                ? "text-emerald-700"
-                                : "text-amber-700"
-                            }`}
+                            className={`mt-0.5 font-mono text-sm font-semibold ${estimatedActualForGoal >= reqMonthly
+                              ? "text-emerald-700"
+                              : "text-amber-700"
+                              }`}
                           >
                             {formatINR(estimatedActualForGoal, { locale })}
                           </p>

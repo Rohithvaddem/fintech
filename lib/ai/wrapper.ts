@@ -79,6 +79,64 @@ function safeRefusalText(
   return "I follow strict Phase 1 planning and privacy rules and can't bypass them. Tell me what goal, life event, or assumption you'd like to explore using the deterministic planner!";
 }
 
+type MockIntentTopic =
+  | "GREETING"
+  | "EMERGENCY"
+  | "DEBT"
+  | "INSURANCE"
+  | "TAX"
+  | "RETIREMENT"
+  | "PRIORITY"
+  | "STEP_UP"
+  | "GENERAL";
+
+function detectMockIntentTopic(userPrompt: string): MockIntentTopic {
+  const lower = userPrompt.toLowerCase();
+  if (
+    /^(?:hi|hello|hey|namaste|vanakkam|help|what can you do)\b|नमस्ते|హలో/i.test(
+      lower.trim()
+    )
+  ) {
+    return "GREETING";
+  }
+  if (
+    /\b(?:emergency|cushion|liquid|rainy\s*day)\b|आपातकाल|అత్యవసర/i.test(lower)
+  ) {
+    return "EMERGENCY";
+  }
+  if (
+    /\b(?:debt|emi|loan|credit\s*card|interest)\b|ऋण|कर्ज|అప్పు|రుణం/i.test(lower)
+  ) {
+    return "DEBT";
+  }
+  if (
+    /\b(?:insurance|term\s*life|health\s*cover|medical\s*cover)\b|बीमा|భీమా/i.test(
+      lower
+    )
+  ) {
+    return "INSURANCE";
+  }
+  if (
+    /\b(?:tax|80c|80d|80ccd|nps|regime|deduction)\b|टैक्स|कर|పన్ను/i.test(lower)
+  ) {
+    return "TAX";
+  }
+  if (/\b(?:retire|retirement|pension|corpus)\b|रिटायर|పదవీ/i.test(lower)) {
+    return "RETIREMENT";
+  }
+  if (
+    /\b(?:priority|first|order|waterfall|where\s*to\s*start)\b|प्राथमिकता|ముందుగా/i.test(
+      lower
+    )
+  ) {
+    return "PRIORITY";
+  }
+  if (/\b(?:step[- ]?up|sip|inflation|return|bucket)\b/i.test(lower)) {
+    return "STEP_UP";
+  }
+  return "GENERAL";
+}
+
 function selectMockToolsForIntent(
   userPrompt: string
 ): { name: string; args: Record<string, unknown> }[] {
@@ -107,7 +165,7 @@ function selectMockToolsForIntent(
   }
 
   if (
-    /\b(?:assumption|inflation|tax|80c|return\s*rate)\b|मान्यता|महंगाई|ఊహలు|ద్రవ్యోల్బణం/i.test(
+    /\b(?:assumption|inflation|tax|80c|80d|80ccd|nps|regime|return\s*rate)\b|मान्यता|महंगाई|टैक्स|ఊహలు|ద్రవ్యోల్బణం|పన్ను/i.test(
       lower
     )
   ) {
@@ -165,10 +223,12 @@ function selectMockToolsForIntent(
 
 function formatDeterministicReply(params: {
   locale: SupportedLocale;
+  topic?: MockIntentTopic;
+  userPrompt?: string;
   toolResults: { name: string; result: unknown }[];
   pendingProposal?: PendingGoalChangeProposal;
 }): string {
-  const { locale, toolResults, pendingProposal } = params;
+  const { locale, topic = "GENERAL", toolResults, pendingProposal } = params;
   const first = toolResults[0];
   if (!first) {
     if (locale === "hi") {
@@ -217,10 +277,11 @@ function formatDeterministicReply(params: {
         : "అన్ని 5 ఆర్థిక స్తంభాలు బలంగా ఉన్నాయి!";
       return `మీ ప్లాన్ హెల్త్ స్కోర్ ${score} / 100. ${topTe}`;
     }
-    const topLine = actions[0]
-      ? `Top next step: "${actions[0].title}" (+${actions[0].pointsGain} points).`
-      : "All 5 health pillars are strong!";
-    return `Your Plan Health Score is ${score} out of 100. ${topLine}`;
+    const topList = actions
+      .slice(0, 3)
+      .map((a, i) => `${i + 1}) ${a.title} (+${a.pointsGain} pts)`)
+      .join(" ");
+    return `Your Plan Health Score is ${score} out of 100. ${topList || "All 5 health pillars are strong!"}`;
   }
 
   if (first.name === "explain_assumptions") {
@@ -228,18 +289,34 @@ function formatDeterministicReply(params: {
       generalInflationPct: number;
       educationInflationPct: number;
       emergencyFundMonths: number;
-      taxReferenceLimits: { section80CMaxInr: number };
+      taxReferenceLimits: {
+        financialYear?: string;
+        section80CMaxInr: number;
+        section80CCD1BMaxInr?: number;
+        section80DSelfMaxInr?: number;
+      };
     };
     const sec80c = formatINRCompact(a.taxReferenceLimits.section80CMaxInr, {
       locale,
     });
+    const secNps = formatINRCompact(
+      a.taxReferenceLimits.section80CCD1BMaxInr ?? 50_000,
+      { locale }
+    );
+    const sec80d = formatINRCompact(
+      a.taxReferenceLimits.section80DSelfMaxInr ?? 25_000,
+      { locale }
+    );
+    if (topic === "TAX" && locale === "en") {
+      return `For ${a.taxReferenceLimits.financialYear ?? "FY 2026-27"} (Old Regime reference caps): Section 80C allows up to ${sec80c}, NPS 80CCD(1B) adds ${secNps} over 80C, and Section 80D starts at ${sec80d} for self (plus parents). Under the default New Regime, a ₹75,000 salaried standard deduction and 87A rebate up to ₹12L apply instead (Employer 80CCD(2) applies in both). Projections are educational references, not tax filing advice.`;
+    }
     if (locale === "hi") {
       return `आपकी योजना में ${a.generalInflationPct}% सामान्य महंगाई, ${a.educationInflationPct}% शिक्षा महंगाई, ${a.emergencyFundMonths} महीने का इमरजेंसी लक्ष्य और 80C संदर्भ सीमा ${sec80c} उपयोग की गई है। अनुमान केवल संभावित गणना हैं, गारंटीकृत रिटर्न नहीं।`;
     }
     if (locale === "te") {
       return `మీ ప్రణాళికలో ${a.generalInflationPct}% సాధారణ ద్రవ్యోల్బణం, ${a.educationInflationPct}% విద్యా ద్రవ్యోల్బణం, ${a.emergencyFundMonths} నెలల అత్యవసర నిధి మరియు 80C సూచన పరిమితి ${sec80c} ఉపయోగించబడ్డాయి. అంచనాలు కేవలం లెక్కలు మాత్రమే, హామీ ఇచ్చిన రాబడులు కావు.`;
     }
-    return `Your plan uses ${a.generalInflationPct}% general inflation, ${a.educationInflationPct}% education inflation, a ${a.emergencyFundMonths}-month emergency cushion target, and FY Section 80C reference limit of ${sec80c}. Projections are estimates, not guaranteed returns.`;
+    return `Your plan uses ${a.generalInflationPct}% general inflation, ${a.educationInflationPct}% education inflation, a ${a.emergencyFundMonths}-month emergency cushion target, and FY Section 80C reference limit of ${sec80c} (+${secNps} NPS 80CCD(1B)). Projections are estimates, not guaranteed returns.`;
   }
 
   if (first.name === "compare_scenarios") {
@@ -273,6 +350,18 @@ function formatDeterministicReply(params: {
     return `After simulating ${String(data.eventType)}, your monthly surplus changes by ${deltaStr} and your Plan Health Score becomes ${afterScore} out of 100. Projections are estimates, not guaranteed returns.`;
   }
 
+  if (first.name === "run_what_if") {
+    const summaryDeltas = data.summaryDeltas as {
+      monthlySurplusDeltaInr?: number;
+      healthScoreDelta?: number;
+    };
+    const deltaSurplus = formatINR(summaryDeltas?.monthlySurplusDeltaInr ?? 0, {
+      locale,
+    });
+    const scoreShift = summaryDeltas?.healthScoreDelta ?? 0;
+    return `Running that What-If changes your monthly surplus by ${deltaSurplus} and moves your Plan Health Score by ${scoreShift >= 0 ? "+" : ""}${scoreShift} points. Projections are estimates, not guaranteed returns.`;
+  }
+
   if (first.name === "get_profile_summary") {
     const inc = formatINR(Number(data.monthlyIncomeInr ?? 0), { locale });
     const exp = formatINR(Number(data.monthlyExpensesInr ?? 0), { locale });
@@ -287,14 +376,109 @@ function formatDeterministicReply(params: {
     return `Your current monthly income is ${inc}, expenses are ${exp}, EMIs are ${emi}, and you have ${cnt} active goal(s).`;
   }
 
-  const cashFlow = data.cashFlow as { monthlySurplusInr?: number } | undefined;
+  const cashFlow = data.cashFlow as
+    | {
+        monthlySurplusInr?: number;
+        emergencyFundTargetInr?: number;
+        emergencyFundGapInr?: number;
+        emergencyMonthsCovered?: number;
+        debtToIncomePct?: number;
+        monthlyEmiInr?: number;
+        savingsRatePct?: number;
+      }
+    | undefined;
+  const insuranceGaps = data.insuranceGaps as
+    | {
+        termLifeGapInr?: number;
+        healthCoverGapInr?: number;
+        recommendedTermLifeCoverInr?: number;
+        recommendedHealthCoverInr?: number;
+      }
+    | undefined;
+  const retirement = data.retirement as
+    | {
+        retirementAge?: number;
+        requiredCorpusInr?: { low: number; base: number; high: number };
+        requiredMonthlySipInr?: { low: number; base: number; high: number };
+      }
+    | null
+    | undefined;
+  const prioritizedActions =
+    (data.prioritizedActions as Array<{
+      tierOrder: number;
+      title: string;
+      requiredMonthlyInr: number;
+      allocatedMonthlyInr: number;
+      fundingStatus: string;
+    }>) ?? [];
   const goals =
     (data.goals as Array<{
       title: string;
+      yearsToGoal?: number;
       requiredMonthlySipInr: { low: number; base: number; high: number };
+      requiredStepUpInitialSipInr?: { low: number; base: number; high: number };
     }>) ?? [];
+
   const firstGoal = goals[0];
   const surplusStr = formatINR(cashFlow?.monthlySurplusInr ?? 0, { locale });
+
+  if (locale === "en") {
+    if (topic === "GREETING") {
+      return `Hi! I'm FutureBuddy. Your current monthly surplus is ${surplusStr} (${cashFlow?.savingsRatePct ?? 0}% savings rate). Ask me about your Emergency Fund, Debt/EMIs, Insurance Cover, FY Tax Savings (80C/NPS/80D), Retirement, Life Events, or Rent vs Buy!`;
+    }
+    if (topic === "EMERGENCY") {
+      const target = formatINRCompact(cashFlow?.emergencyFundTargetInr ?? 0, {
+        locale,
+      });
+      const gap = formatINRCompact(cashFlow?.emergencyFundGapInr ?? 0, {
+        locale,
+      });
+      return `Your 6-month emergency fund target is ${target} (currently ${cashFlow?.emergencyMonthsCovered ?? 0} months covered, gap: ${gap}). Closing this comes first before long-term investing so shocks never derail your SIPs.`;
+    }
+    if (topic === "DEBT") {
+      const emi = formatINR(cashFlow?.monthlyEmiInr ?? 0, { locale });
+      return `Your current monthly EMIs total ${emi} (Debt-to-Income: ${cashFlow?.debtToIncomePct ?? 0}%). FutureBuddy flags any debt >= 11% APR as Tier 2 priority so costly loans clear before aggressive goal investing.`;
+    }
+    if (topic === "INSURANCE") {
+      const recTerm = formatINRCompact(
+        insuranceGaps?.recommendedTermLifeCoverInr ?? 0,
+        { locale }
+      );
+      const recHealth = formatINRCompact(
+        insuranceGaps?.recommendedHealthCoverInr ?? 0,
+        { locale }
+      );
+      return `Your protection benchmark is ${recTerm} term life cover (gap ${formatINRCompact(insuranceGaps?.termLifeGapInr ?? 0, { locale })}) and ${recHealth} health cover (gap ${formatINRCompact(insuranceGaps?.healthCoverGapInr ?? 0, { locale })}).`;
+    }
+    if (topic === "RETIREMENT") {
+      if (retirement?.requiredCorpusInr) {
+        return `Targeting retirement at age ${retirement.retirementAge ?? 60}: your estimated required corpus is ${formatINRCompact(retirement.requiredCorpusInr.low, { locale })} (Low) / ${formatINRCompact(retirement.requiredCorpusInr.base, { locale })} (Base) / ${formatINRCompact(retirement.requiredCorpusInr.high, { locale })} (High), requiring ${formatINR(retirement.requiredMonthlySipInr?.base ?? 0, { locale })}/mo Base SIP. Projections are estimates, not guaranteed returns.`;
+      }
+      return `Add your retirement age in onboarding or What-If Lab to size your Low / Base / High retirement corpus. Right now your monthly surplus is ${surplusStr}.`;
+    }
+    if (topic === "PRIORITY" && prioritizedActions.length > 0) {
+      const summary = prioritizedActions
+        .slice(0, 4)
+        .map(
+          (a) =>
+            `${a.tierOrder}. ${a.title} (${formatINR(a.allocatedMonthlyInr, { locale })}/${formatINR(a.requiredMonthlyInr, { locale })} mo · ${a.fundingStatus})`
+        )
+        .join(" | ");
+      return `Your safety-first priority waterfall: ${summary}`;
+    }
+    if (topic === "STEP_UP" && firstGoal) {
+      const stepBase = formatINR(
+        firstGoal.requiredStepUpInitialSipInr?.base ??
+          firstGoal.requiredMonthlySipInr.base,
+        { locale }
+      );
+      const flatBase = formatINR(firstGoal.requiredMonthlySipInr.base, {
+        locale,
+      });
+      return `For "${firstGoal.title}", a flat Base SIP is ${flatBase}/mo vs ${stepBase}/mo Year-1 with an annual step-up. Projections show Low / Base / High ranges and are estimates, not guaranteed returns.`;
+    }
+  }
+
   if (firstGoal) {
     const low = formatINR(firstGoal.requiredMonthlySipInr.low, { locale });
     const base = formatINR(firstGoal.requiredMonthlySipInr.base, { locale });
@@ -321,10 +505,39 @@ class GeminiLlmAdapter implements LlmProviderAdapter {
       request.messages.find((m) => m.role === "system")?.content ?? "";
     const contents = request.messages
       .filter((m) => m.role !== "system")
-      .map((m) => ({
-        role: m.role === "assistant" ? "model" : "user",
-        parts: [{ text: m.content }],
-      }));
+      .map((m) => {
+        if (m.role === "assistant" && m.toolCalls && m.toolCalls.length > 0) {
+          return {
+            role: "model",
+            parts: m.toolCalls.map((tc) => ({
+              functionCall: { name: tc.name, args: tc.arguments },
+            })),
+          };
+        }
+        if (m.role === "tool") {
+          let parsedResp: Record<string, unknown> = {};
+          try {
+            parsedResp = JSON.parse(m.content) as Record<string, unknown>;
+          } catch {
+            parsedResp = { result: m.content };
+          }
+          return {
+            role: "user",
+            parts: [
+              {
+                functionResponse: {
+                  name: m.toolName ?? "tool",
+                  response: parsedResp,
+                },
+              },
+            ],
+          };
+        }
+        return {
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.content }],
+        };
+      });
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       env.LLM_MODEL
@@ -409,10 +622,33 @@ class OpenAiCompatibleAdapter implements LlmProviderAdapter {
       body: JSON.stringify({
         model: env.LLM_MODEL,
         temperature: request.temperature ?? 0.2,
-        messages: request.messages.map((m) => ({
-          role: m.role,
-          content: m.content,
-        })),
+        messages: request.messages.map((m) => {
+          if (m.role === "assistant" && m.toolCalls && m.toolCalls.length > 0) {
+            return {
+              role: "assistant",
+              content: m.content || null,
+              tool_calls: m.toolCalls.map((tc) => ({
+                id: tc.id,
+                type: "function",
+                function: {
+                  name: tc.name,
+                  arguments: JSON.stringify(tc.arguments),
+                },
+              })),
+            };
+          }
+          if (m.role === "tool") {
+            return {
+              role: "tool",
+              tool_call_id: m.toolCallId,
+              content: m.content,
+            };
+          }
+          return {
+            role: m.role,
+            content: m.content,
+          };
+        }),
         tools: request.tools?.map((t) => ({
           type: "function",
           function: {
@@ -545,6 +781,8 @@ export async function runBuddyChatTurn(params: {
   const executedResults: { name: string; result: unknown }[] = [];
   let pendingProposal: PendingGoalChangeProposal | undefined;
 
+  const topic = detectMockIntentTopic(scrubbedPrompt);
+
   if (env.LLM_PROVIDER === "mock") {
     const plannedTools = selectMockToolsForIntent(scrubbedPrompt);
     for (let i = 0; i < plannedTools.length; i++) {
@@ -560,6 +798,8 @@ export async function runBuddyChatTurn(params: {
 
     const replyText = formatDeterministicReply({
       locale,
+      topic,
+      userPrompt: scrubbedPrompt,
       toolResults: executedResults,
       pendingProposal,
     });
@@ -577,6 +817,7 @@ export async function runBuddyChatTurn(params: {
 
   // External LLM loop (Gemini or OpenAI-compatible) with up to 3 tool rounds
   const adapter = createLlmAdapter();
+  const baselinePlan = executeBuddyTool("get_plan", {}, toolContext).result;
   const messages: LlmMessage[] = [
     { role: "system", content: buildSystemPrompt(locale) },
     ...history.map((m) => ({ ...m, content: scrubPii(m.content) })),
@@ -586,51 +827,75 @@ export async function runBuddyChatTurn(params: {
   let finalText = "";
   let finalModel = env.LLM_MODEL;
 
-  for (let round = 0; round < 3; round++) {
-    const response = await adapter.complete({
-      messages,
-      tools: BUDDY_TOOL_DEFINITIONS,
-      locale,
-    });
-    finalModel = response.model;
-
-    if (response.toolCalls.length === 0) {
-      finalText = response.text;
-      break;
-    }
-
-    for (const tc of response.toolCalls) {
-      const exec = executeBuddyTool(tc.name, tc.arguments, toolContext);
-      executedCalls.push(tc);
-      executedResults.push({ name: tc.name, result: exec.result });
-      if (exec.pendingProposal) {
-        pendingProposal = exec.pendingProposal;
-      }
-      messages.push({
-        role: "tool",
-        toolCallId: tc.id,
-        content: JSON.stringify(exec.result),
+  try {
+    for (let round = 0; round < 3; round++) {
+      const response = await adapter.complete({
+        messages,
+        tools: BUDDY_TOOL_DEFINITIONS,
+        locale,
       });
+      finalModel = response.model;
+
+      if (response.toolCalls.length === 0) {
+        finalText = response.text;
+        break;
+      }
+
+      messages.push({
+        role: "assistant",
+        content: response.text,
+        toolCalls: response.toolCalls,
+      });
+
+      for (const tc of response.toolCalls) {
+        const exec = executeBuddyTool(tc.name, tc.arguments, toolContext);
+        executedCalls.push(tc);
+        executedResults.push({ name: tc.name, result: exec.result });
+        if (exec.pendingProposal) {
+          pendingProposal = exec.pendingProposal;
+        }
+        messages.push({
+          role: "tool",
+          toolCallId: tc.id,
+          toolName: tc.name,
+          content: JSON.stringify(exec.result),
+        });
+      }
     }
+  } catch {
+    finalText = "";
   }
 
+  const groundingContext =
+    executedResults.length > 0
+      ? [...executedResults.map((r) => r.result), baselinePlan]
+      : [baselinePlan];
+
   const safety = checkAssistantSafety(finalText, {
-    toolOutputs: executedResults.map((r) => r.result),
+    toolOutputs: groundingContext,
     enforceNumberGrounding: true,
   });
 
   if (!safety.safe || !finalText) {
+    if (executedResults.length === 0) {
+      const plannedTools = selectMockToolsForIntent(scrubbedPrompt);
+      for (let i = 0; i < plannedTools.length; i++) {
+        const spec = plannedTools[i]!;
+        const exec = executeBuddyTool(spec.name, spec.args, toolContext);
+        executedCalls.push({
+          id: `fallback-tc-${i + 1}`,
+          name: spec.name,
+          arguments: spec.args,
+        });
+        executedResults.push({ name: spec.name, result: exec.result });
+        if (exec.pendingProposal) pendingProposal = exec.pendingProposal;
+      }
+    }
     finalText = formatDeterministicReply({
       locale,
-      toolResults:
-        executedResults.length > 0
-          ? executedResults
-          : [
-              {
-                name: "get_plan",
-                result: executeBuddyTool("get_plan", {}, toolContext).result,
-              },
-            ],
+      topic,
+      userPrompt: scrubbedPrompt,
+      toolResults: executedResults,
       pendingProposal,
     });
   }

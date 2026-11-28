@@ -13,6 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { PlanSummaryView } from "@/components/onboarding/plan-summary";
 import { Badge } from "@/components/ui/badge";
@@ -359,18 +360,12 @@ export function OnboardingWizard() {
     <div className="min-h-screen flex flex-col bg-transparent">
       <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white font-semibold">
-              FB
-            </div>
-            <div>
-              <p className="text-sm font-semibold leading-none text-zinc-900">
-                {tBrand("name")}
-              </p>
-              <p className="mt-0.5 text-xs text-zinc-500 hidden sm:block">
-                {t("stepOf", { current: stepNumber, total: TOTAL_STEPS })}
-              </p>
-            </div>
+          <Link href="/" className="flex items-center">
+            <BrandLogo
+              name={tBrand("name")}
+              tagline={t("stepOf", { current: stepNumber, total: TOTAL_STEPS })}
+              size="sm"
+            />
           </Link>
           <div className="flex items-center gap-2">
             {draft.consentAccepted && draft.currentStep < 7 ? (

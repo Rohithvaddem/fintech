@@ -22,12 +22,27 @@ html {
 }
 
 body {
-  background: var(--background);
   background:
-    radial-gradient(circle at 12% 10%, rgba(254, 215, 170, 0.45), transparent 40%),
-    radial-gradient(circle at 88% 15%, rgba(167, 243, 208, 0.45), transparent 42%),
-    radial-gradient(circle at 75% 75%, rgba(221, 214, 254, 0.45), transparent 45%),
-    radial-gradient(circle at 18% 82%, rgba(186, 230, 253, 0.45), transparent 42%),
+    radial-gradient(
+      circle at 12% 10%,
+      rgba(254, 215, 170, 0.45),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 88% 15%,
+      rgba(167, 243, 208, 0.45),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 75% 75%,
+      rgba(221, 214, 254, 0.45),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 18% 82%,
+      rgba(186, 230, 253, 0.45),
+      transparent 42%
+    ),
     #fffaf5;
   color: var(--foreground);
   font-family: var(--font-sans-stack);
@@ -49,7 +64,6 @@ body {
 @keyframes fb-fade-up {
   0% {
     opacity: 0;
-    transform: translateY(18px);
     transform: translateY(20px);
   }
 
@@ -60,7 +74,6 @@ body {
 }
 
 @keyframes fb-float-slow {
-
   0%,
   100% {
     transform: translateY(0px) rotate(0deg);
@@ -72,7 +85,6 @@ body {
 }
 
 @keyframes fb-blob-drift {
-
   0%,
   100% {
     transform: translate(0px, 0px) scale(1);
@@ -108,7 +120,6 @@ body {
 
 .fb-reveal {
   opacity: 0;
-  transform: translateY(20px);
   transform: translateY(22px);
   transition:
     opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
@@ -126,17 +137,15 @@ body {
   }
 
   .fb-celebrate,
-  .fb-fade-up {
-
-    .fb-fade-up,
-    .fb-float-slow,
-    .fb-blob {
-      animation: none;
-    }
-
-    .fb-reveal {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
+  .fb-fade-up,
+  .fb-float-slow,
+  .fb-blob {
+    animation: none;
   }
+
+  .fb-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

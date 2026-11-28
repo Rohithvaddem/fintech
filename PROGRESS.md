@@ -203,3 +203,16 @@ Phase 1: Planning, Education, and Monthly Progress Tracking (No money movement)
   - Added 4 custom illustrations: `hero-wealth.jpg`, `investment-garden.jpg`, `goal-dreams.jpg`, and `buddy-mascot.jpg`.
 - **Whole-App Fluidic Pastel Theme (`app/globals.css`, `app/[locale]/layout.tsx`, `components/ui/card.tsx`, `components/ui/button.tsx`, `components/ui/badge.tsx`)**:
   - Replaced cold neutral grays with warm cream/coral/mint/lavender fluidic gradients, ambient morphing aurora blobs (`.fb-blob`), wavy SVG dividers, glassmorphic cards, colorful gradient buttons/badges, and `bg-transparent` page wrappers across all 7 app views (`onboarding`, `dashboard`, `what-if`, `compare`, `chat`, `invest-preview`, `settings`) plus `app/[locale]/page.tsx`, `futurebuddy-preview.html`, and `docs/index.html`.
+
+---
+
+## Task 15 — DhanSaathi Branding, Custom Lotus-Rupee SVG Logo & Finishing Polish
+
+### Completed
+
+- **Brand Name & Multilingual Copy (`locales/en.json`, `locales/hi.json`, `locales/te.json`, `app/[locale]/layout.tsx`)**:
+  - Named the product **DhanSaathi** (`Dhan` = wealth, `Saathi` = companion) with `"Your FutureBuddy"` preserved cleanly in multilingual taglines across English, Hindi (`धनसाथी · DhanSaathi`), and Telugu (`ధన్‌సాథి · DhanSaathi`).
+- **Custom Logo & Favicon (`components/brand-logo.tsx`, `app/icon.svg`, `docs/favicon.svg`)**:
+  - Designed the custom gradient Lotus-Rupee (`₹`) emblem and wordmark component (`BrandLogo`) and replaced placeholder `"FB"` monogram boxes across Home (`app/[locale]/page.tsx`), all 7 interactive views (`onboarding`, `dashboard`, `what-if`, `compare`, `chat`, `invest-preview`, `settings`), `futurebuddy-preview.html`, and `docs/index.html`.
+- **UI Finishing Touches**:
+  - Added mobile quick-navigation bar, Trust & Benchmark highlight strip, floating `BackToTopButton`, active scroll-spy navigation, and a multi-column colorful footer on both the Next.js Home page and the GitHub Pages static preview.

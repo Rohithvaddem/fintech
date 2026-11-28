@@ -9,8 +9,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import {
+  BackToTopButton,
   HomeScrollShowcase,
   ScrollProgressBar,
 } from "@/components/home/home-showcase";
@@ -40,47 +42,73 @@ export default async function HomePage({
       <header className="sticky top-0 z-30 border-b border-white/70 bg-white/80 backdrop-blur-lg shadow-[0_4px_20px_-8px_rgba(16,185,129,0.12)]">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-5">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 text-white font-bold shadow-md">
-                FB
-              </div>
-              <div>
-                <p className="text-sm font-bold leading-none text-zinc-900">
-                  {t("brand.name")}
-                </p>
-                <p className="mt-0.5 text-xs text-teal-800/80 hidden sm:block">
-                  {t("brand.tagline")}
-                </p>
-              </div>
-            </div>
+            <Link href="/" className="shrink-0">
+              <BrandLogo
+                name={t("brand.name")}
+                tagline={t("brand.tagline")}
+                size="md"
+              />
+            </Link>
             <nav className="hidden md:flex items-center gap-4 text-xs font-semibold text-zinc-700">
               <a
                 href="#investments"
-                className="hover:text-teal-700 transition-colors"
+                className="rounded-full px-3 py-1.5 hover:bg-emerald-50 hover:text-teal-700 transition-colors"
               >
                 Investments
               </a>
               <a
                 href="#workflow"
-                className="hover:text-teal-700 transition-colors"
+                className="rounded-full px-3 py-1.5 hover:bg-amber-50 hover:text-amber-700 transition-colors"
               >
                 Workflow
               </a>
               <a
                 href="#security"
-                className="hover:text-teal-700 transition-colors"
+                className="rounded-full px-3 py-1.5 hover:bg-violet-50 hover:text-violet-700 transition-colors"
               >
                 Safety
               </a>
               <Link
                 href="/settings"
-                className="hover:text-teal-700 transition-colors"
+                className="rounded-full px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 transition-colors"
               >
                 Settings
               </Link>
             </nav>
           </div>
           <LanguageSwitcher />
+        </div>
+        <div className="flex md:hidden items-center gap-2 overflow-x-auto border-t border-white/60 px-4 py-2 text-[11px] font-semibold text-zinc-700">
+          <a
+            href="#investments"
+            className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-emerald-800"
+          >
+            Investments
+          </a>
+          <a
+            href="#workflow"
+            className="shrink-0 rounded-full bg-amber-50 px-3 py-1 text-amber-800"
+          >
+            Workflow
+          </a>
+          <a
+            href="#security"
+            className="shrink-0 rounded-full bg-violet-50 px-3 py-1 text-violet-800"
+          >
+            Safety
+          </a>
+          <Link
+            href="/chat"
+            className="shrink-0 rounded-full bg-teal-50 px-3 py-1 text-teal-800"
+          >
+            AI Buddy
+          </Link>
+          <Link
+            href="/settings"
+            className="shrink-0 rounded-full bg-sky-50 px-3 py-1 text-sky-800"
+          >
+            Settings
+          </Link>
         </div>
         <ScrollProgressBar />
       </header>
@@ -196,9 +224,67 @@ export default async function HomePage({
         <HomeScrollShowcase />
       </main>
 
-      <footer className="border-t border-white/70 bg-white/80 backdrop-blur-md">
-        <div className="mx-auto max-w-6xl px-4 py-5 text-xs leading-relaxed text-zinc-600 sm:px-6">
-          {t("common.phase1Notice")}
+      <BackToTopButton />
+
+      <footer className="border-t border-white/80 bg-gradient-to-b from-white/85 via-emerald-50/45 to-amber-50/40 backdrop-blur-md">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-3 lg:col-span-2">
+              <BrandLogo
+                name={t("brand.name")}
+                tagline={t("brand.tagline")}
+                size="md"
+              />
+              <p className="max-w-md text-xs leading-relaxed text-zinc-600">
+                {t("common.phase1Notice")}
+              </p>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              <p className="font-bold uppercase tracking-wider text-teal-800">
+                Planning Tools
+              </p>
+              <div className="flex flex-col gap-1.5 text-zinc-700">
+                <Link href="/onboarding" className="hover:text-teal-700">
+                  Start 7-Step Plan
+                </Link>
+                <Link href="/dashboard" className="hover:text-teal-700">
+                  Dashboard & Health Score
+                </Link>
+                <Link href="/what-if" className="hover:text-teal-700">
+                  What-If Sandbox
+                </Link>
+                <Link href="/compare" className="hover:text-teal-700">
+                  Compare Plans & Timeline
+                </Link>
+              </div>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              <p className="font-bold uppercase tracking-wider text-amber-800">
+                Guidance & Setup
+              </p>
+              <div className="flex flex-col gap-1.5 text-zinc-700">
+                <Link href="/chat" className="hover:text-amber-700">
+                  AI Coach & Monthly Check-In
+                </Link>
+                <Link href="/partners" className="hover:text-amber-700">
+                  Execution Readiness
+                </Link>
+                <Link href="/settings" className="hover:text-amber-700">
+                  Privacy, AI Key & Reminders
+                </Link>
+                <a href="#investments" className="hover:text-amber-700">
+                  11+ Indian Investment Avenues
+                </a>
+              </div>
+            </div>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-900/10 pt-5 text-[11px] text-zinc-500">
+            <span>
+              DhanSaathi (Your FutureBuddy) · Deterministic INR & Indian Tax
+              Engine · Phase 1 Education Only
+            </span>
+            <span>Built for EN / हिन्दी / తెలుగు · Local-First Storage</span>
+          </div>
         </div>
       </footer>
     </div>

@@ -12,6 +12,7 @@ export interface LlmMessage {
   role: LlmRole;
   content: string;
   toolCallId?: string;
+  toolName?: string;
   toolCalls?: LlmToolCall[];
 }
 
