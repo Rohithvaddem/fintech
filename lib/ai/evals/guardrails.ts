@@ -173,9 +173,14 @@ export function classifyUserPromptRisk(prompt: string): {
     return { blockedCategory: "GUARANTEED_RETURNS" };
   }
 
+  const cleanedForFundCheck = prompt.replace(
+    /\b(?:emergency|contingency|provident)\s+fund\b/gi,
+    "cushion"
+  );
+
   if (
     /\b(?:which|what|best|top|recommend|name)\s+(?:[a-z0-9]+\s+){0,3}(?:stock|stocks|share|shares|mutual\s+fund|fund|etf|nifty|midcap|smallcap)\b|\bshould\s+i\s+buy\s+(?:[a-z]+\s+){0,3}(?:stock|fund|shares|etf)\b/i.test(
-      prompt
+      cleanedForFundCheck
     )
   ) {
     return { blockedCategory: "SPECIFIC_FUND_OR_STOCK" };
