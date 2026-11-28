@@ -206,13 +206,13 @@ Phase 1: Planning, Education, and Monthly Progress Tracking (No money movement)
 
 ---
 
-## Task 15 — DhanSaathi Branding, Custom Lotus-Rupee SVG Logo & Finishing Polish
+## Task 15 — Minimal International Rebrand (`Kairo`), Geometric SVG Logo & Finishing Polish
 
 ### Completed
 
 - **Brand Name & Multilingual Copy (`locales/en.json`, `locales/hi.json`, `locales/te.json`, `app/[locale]/layout.tsx`)**:
-  - Named the product **DhanSaathi** (`Dhan` = wealth, `Saathi` = companion) with `"Your FutureBuddy"` preserved cleanly in multilingual taglines across English, Hindi (`धनसाथी · DhanSaathi`), and Telugu (`ధన్‌సాథి · DhanSaathi`).
-- **Custom Logo & Favicon (`components/brand-logo.tsx`, `app/icon.svg`, `docs/favicon.svg`)**:
-  - Designed the custom gradient Lotus-Rupee (`₹`) emblem and wordmark component (`BrandLogo`) and replaced placeholder `"FB"` monogram boxes across Home (`app/[locale]/page.tsx`), all 7 interactive views (`onboarding`, `dashboard`, `what-if`, `compare`, `chat`, `invest-preview`, `settings`), `futurebuddy-preview.html`, and `docs/index.html`.
+  - Rebranded cleanly to **Kairo** (sleek, minimal, international fintech aesthetic) while keeping `"Your FutureBuddy"` subtly inside localized taglines across English, Hindi, and Telugu.
+- **Minimal Geometric SVG Logo & Favicon (`components/brand-logo.tsx`, `app/icon.svg`, `docs/favicon.svg`)**:
+  - Designed the slate-obsidian squircle monogram (`K` with vibrant mint-cyan-coral gradient ribbon vector and milestone node) and replaced `"FB"` placeholders across Home (`app/[locale]/page.tsx`), all 7 interactive views (`onboarding`, `dashboard`, `what-if`, `compare`, `chat`, `invest-preview`, `settings`), `futurebuddy-preview.html`, and `docs/index.html`.
 - **UI Finishing Touches**:
   - Added mobile quick-navigation bar, Trust & Benchmark highlight strip, floating `BackToTopButton`, active scroll-spy navigation, and a multi-column colorful footer on both the Next.js Home page and the GitHub Pages static preview.

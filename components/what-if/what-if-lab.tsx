@@ -462,11 +462,11 @@ export function WhatIfLab() {
                                   prev.map((item, i) =>
                                     i === idx
                                       ? {
-                                        ...item,
-                                        incomeDeltaPct: parseNumeric(
-                                          e.target.value
-                                        ),
-                                      }
+                                          ...item,
+                                          incomeDeltaPct: parseNumeric(
+                                            e.target.value
+                                          ),
+                                        }
                                       : item
                                   )
                                 )
@@ -476,8 +476,8 @@ export function WhatIfLab() {
                         ) : null}
 
                         {ev.type === "JOB_LOSS" ||
-                          ev.type === "CAREER_BREAK" ||
-                          ev.type === "CUSTOM" ? (
+                        ev.type === "CAREER_BREAK" ||
+                        ev.type === "CUSTOM" ? (
                           <div>
                             <Label>{t("eventFields.durationMonths")}</Label>
                             <Input
@@ -491,11 +491,11 @@ export function WhatIfLab() {
                                   prev.map((item, i) =>
                                     i === idx
                                       ? {
-                                        ...item,
-                                        durationMonths: parseNumeric(
-                                          e.target.value
-                                        ),
-                                      }
+                                          ...item,
+                                          durationMonths: parseNumeric(
+                                            e.target.value
+                                          ),
+                                        }
                                       : item
                                   )
                                 )
@@ -518,11 +518,11 @@ export function WhatIfLab() {
                                   prev.map((item, i) =>
                                     i === idx
                                       ? {
-                                        ...item,
-                                        monthlyIncomeDeltaInr: parseNumeric(
-                                          e.target.value
-                                        ),
-                                      }
+                                          ...item,
+                                          monthlyIncomeDeltaInr: parseNumeric(
+                                            e.target.value
+                                          ),
+                                        }
                                       : item
                                   )
                                 )
@@ -543,11 +543,11 @@ export function WhatIfLab() {
                                 prev.map((item, i) =>
                                   i === idx
                                     ? {
-                                      ...item,
-                                      oneTimeCostInr: parseNumeric(
-                                        e.target.value
-                                      ),
-                                    }
+                                        ...item,
+                                        oneTimeCostInr: parseNumeric(
+                                          e.target.value
+                                        ),
+                                      }
                                     : item
                                 )
                               )
@@ -568,11 +568,11 @@ export function WhatIfLab() {
                                 prev.map((item, i) =>
                                   i === idx
                                     ? {
-                                      ...item,
-                                      monthlyExpenseDeltaInr: parseNumeric(
-                                        e.target.value
-                                      ),
-                                    }
+                                        ...item,
+                                        monthlyExpenseDeltaInr: parseNumeric(
+                                          e.target.value
+                                        ),
+                                      }
                                     : item
                                 )
                               )
@@ -593,11 +593,11 @@ export function WhatIfLab() {
                                   prev.map((item, i) =>
                                     i === idx
                                       ? {
-                                        ...item,
-                                        extraDebtEmiInr: parseNumeric(
-                                          e.target.value
-                                        ),
-                                      }
+                                          ...item,
+                                          extraDebtEmiInr: parseNumeric(
+                                            e.target.value
+                                          ),
+                                        }
                                       : item
                                   )
                                 )

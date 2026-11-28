@@ -280,7 +280,7 @@ export default async function HomePage({
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-900/10 pt-5 text-[11px] text-zinc-500">
             <span>
-              DhanSaathi (Your FutureBuddy) · Deterministic INR & Indian Tax
+              Kairo (Your FutureBuddy) · Deterministic INR &amp; Indian Tax
               Engine · Phase 1 Education Only
             </span>
             <span>Built for EN / हिन्दी / తెలుగు · Local-First Storage</span>

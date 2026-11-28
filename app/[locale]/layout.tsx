@@ -6,7 +6,7 @@ import { routing } from "@/i18n/routing";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "DhanSaathi — Calm Money Companion for India (FutureBuddy)",
+  title: "Kairo — Modern Goal-Based Wealth Companion (FutureBuddy)",
   description:
     "Plan goals in INR, explore trade-offs safely, and track monthly progress with deterministic math.",
 };

@@ -237,7 +237,7 @@ export function HomeScrollShowcase() {
   return (
     <div className="space-y-16">
       {/* Colorful Trust & Snapshot Highlights */}
-      <section aria-label="DhanSaathi highlights" className="fb-reveal">
+      <section aria-label="Kairo highlights" className="fb-reveal">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST_HIGHLIGHTS.map((item) => (
             <div

@@ -428,18 +428,19 @@ export function DashboardView() {
                   {t("savingComparisonTitle")}
                 </CardTitle>
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${savingVariance >= 0
-                    ? "bg-emerald-50 text-emerald-800"
-                    : "bg-amber-50 text-amber-800"
-                    }`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                    savingVariance >= 0
+                      ? "bg-emerald-50 text-emerald-800"
+                      : "bg-amber-50 text-amber-800"
+                  }`}
                 >
                   {savingVariance >= 0
                     ? t("varianceAhead", {
-                      amount: formatINR(savingVariance, { locale }),
-                    })
+                        amount: formatINR(savingVariance, { locale }),
+                      })
                     : t("varianceGap", {
-                      amount: formatINR(Math.abs(savingVariance), { locale }),
-                    })}
+                        amount: formatINR(Math.abs(savingVariance), { locale }),
+                      })}
                 </span>
               </div>
 
@@ -558,13 +559,13 @@ export function DashboardView() {
                   const progressPct =
                     goal.inflationAdjustedTargetInr > 0
                       ? Math.min(
-                        100,
-                        Math.round(
-                          (goal.existingAllocatedInr /
-                            goal.inflationAdjustedTargetInr) *
-                          100
+                          100,
+                          Math.round(
+                            (goal.existingAllocatedInr /
+                              goal.inflationAdjustedTargetInr) *
+                              100
+                          )
                         )
-                      )
                       : 100;
 
                   return (
@@ -615,10 +616,11 @@ export function DashboardView() {
                         <div>
                           <p className="text-zinc-500">{t("actualPerMonth")}</p>
                           <p
-                            className={`mt-0.5 font-mono text-sm font-semibold ${estimatedActualForGoal >= reqMonthly
-                              ? "text-emerald-700"
-                              : "text-amber-700"
-                              }`}
+                            className={`mt-0.5 font-mono text-sm font-semibold ${
+                              estimatedActualForGoal >= reqMonthly
+                                ? "text-emerald-700"
+                                : "text-amber-700"
+                            }`}
                           >
                             {formatINR(estimatedActualForGoal, { locale })}
                           </p>
