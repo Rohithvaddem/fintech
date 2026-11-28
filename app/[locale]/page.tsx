@@ -10,6 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import {
+  HomeScrollShowcase,
+  ScrollProgressBar,
+} from "@/components/home/home-showcase";
+import {
   formatINR,
   formatINRCompact,
   type SupportedLocale,
@@ -32,27 +36,56 @@ export default async function HomePage({
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white font-semibold">
-              FB
+      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white font-semibold">
+                FB
+              </div>
+              <div>
+                <p className="text-sm font-semibold leading-none text-zinc-900">
+                  {t("brand.name")}
+                </p>
+                <p className="mt-0.5 text-xs text-zinc-500 hidden sm:block">
+                  {t("brand.tagline")}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-semibold leading-none text-zinc-900">
-                {t("brand.name")}
-              </p>
-              <p className="mt-0.5 text-xs text-zinc-500 hidden sm:block">
-                {t("brand.tagline")}
-              </p>
-            </div>
+            <nav className="hidden md:flex items-center gap-3 text-xs font-medium text-zinc-600">
+              <a
+                href="#investments"
+                className="hover:text-emerald-700 transition-colors"
+              >
+                Investments
+              </a>
+              <a
+                href="#workflow"
+                className="hover:text-emerald-700 transition-colors"
+              >
+                Workflow
+              </a>
+              <a
+                href="#security"
+                className="hover:text-emerald-700 transition-colors"
+              >
+                Security
+              </a>
+              <Link
+                href="/settings"
+                className="hover:text-emerald-700 transition-colors"
+              >
+                Settings
+              </Link>
+            </nav>
           </div>
           <LanguageSwitcher />
         </div>
+        <ScrollProgressBar />
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-12 space-y-10">
-        <section className="space-y-5">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12 space-y-16">
+        <section className="space-y-5 fb-fade-up rounded-3xl border border-emerald-200/60 bg-gradient-to-br from-white via-emerald-50/40 to-zinc-50 p-6 sm:p-10 shadow-sm">
           <Badge>
             <ShieldCheck className="h-3.5 w-3.5" />
             {t("common.phase1Badge")}
@@ -108,26 +141,26 @@ export default async function HomePage({
           </div>
         </section>
 
-        <section className="space-y-4">
+        <section className="space-y-4 fb-reveal">
           <h2 className="text-lg font-semibold text-zinc-900">
             {t("home.pillarsTitle")}
           </h2>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Card className="space-y-2">
+            <Card className="space-y-2 transition-transform duration-200 hover:-translate-y-1 hover:shadow-md">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                 <Calculator className="h-5 w-5" />
               </div>
               <CardTitle>{t("home.pillar1Title")}</CardTitle>
               <CardDescription>{t("home.pillar1Body")}</CardDescription>
             </Card>
-            <Card className="space-y-2">
+            <Card className="space-y-2 transition-transform duration-200 hover:-translate-y-1 hover:shadow-md">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
                 <SlidersHorizontal className="h-5 w-5" />
               </div>
               <CardTitle>{t("home.pillar2Title")}</CardTitle>
               <CardDescription>{t("home.pillar2Body")}</CardDescription>
             </Card>
-            <Card className="space-y-2">
+            <Card className="space-y-2 transition-transform duration-200 hover:-translate-y-1 hover:shadow-md">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
                 <Sparkles className="h-5 w-5" />
               </div>
@@ -136,10 +169,12 @@ export default async function HomePage({
             </Card>
           </div>
         </section>
+
+        <HomeScrollShowcase />
       </main>
 
       <footer className="border-t border-zinc-200/80 bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-4 text-xs leading-relaxed text-zinc-600 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 py-4 text-xs leading-relaxed text-zinc-600 sm:px-6">
           {t("common.phase1Notice")}
         </div>
       </footer>

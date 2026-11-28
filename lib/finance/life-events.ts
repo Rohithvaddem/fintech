@@ -127,18 +127,23 @@ function deductOneTimeShock(
     return { ...g, existingAllocatedInr: roundInr(allocated - take) };
   });
 
-  // Any uncovered shock turns into a 24-month bridge loan EMI
+  // Any uncovered shock turns into a 24-month bridge loan EMI at 12% APR
   if (remaining > 0) {
-    const bridgeEmi = roundInr(remaining / 22);
+    const monthlyRate = 0.12 / 12;
+    const months = 24;
+    const bridgeEmi = roundInr(
+      (remaining * (monthlyRate * (1 + monthlyRate) ** months)) /
+        ((1 + monthlyRate) ** months - 1)
+    );
     profile.debts = [
       ...(profile.debts ?? []),
       {
-        id: `shock-${Date.now()}-${Math.round(remaining)}`,
+        id: `shock-${roundInr(remaining)}-${(profile.debts?.length ?? 0) + 1}`,
         label: `${label} Bridge Financing`,
         outstandingInr: roundInr(remaining),
         emiInr: bridgeEmi,
         annualInterestPct: 12,
-        remainingMonths: 24,
+        remainingMonths: months,
       },
     ];
   }
@@ -252,11 +257,20 @@ export function applyLifeEventToProfile(
             ? roundInr(event.homeBudgetInr * 0.2)
             : 1_000_000;
       deductOneTimeShock(next, downPayment, event.title);
+      const homeLoanPrincipal = roundInr(
+        (event.homeBudgetInr ?? 5_000_000) * 0.8
+      );
+      const rHome = 8.75 / 100 / 12;
+      const nHome = 240;
+      const exactHomeEmi = roundInr(
+        (homeLoanPrincipal * (rHome * (1 + rHome) ** nHome)) /
+          ((1 + rHome) ** nHome - 1)
+      );
       const newEmi =
         event.extraDebtEmiInr !== undefined
           ? sanitizeNumber(event.extraDebtEmiInr, { min: 0, flags })
           : event.homeBudgetInr
-            ? roundInr(((event.homeBudgetInr * 0.8) / 100_000) * 880)
+            ? exactHomeEmi
             : 35_000;
       if (newEmi > 0) {
         next.debts = [
@@ -264,7 +278,7 @@ export function applyLifeEventToProfile(
           {
             id: `home-loan-${event.id}`,
             label: event.title,
-            outstandingInr: roundInr((event.homeBudgetInr ?? 5_000_000) * 0.8),
+            outstandingInr: homeLoanPrincipal,
             emiInr: newEmi,
             annualInterestPct: 8.75,
             remainingMonths: 240,

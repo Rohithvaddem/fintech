@@ -37,7 +37,7 @@ export const DEFAULT_ASSUMPTIONS: FinanceAssumptions = {
     healthCoverPerDependentInr: 250_000,
   },
   taxReferenceLimits: {
-    financialYear: "FY 2025-26",
+    financialYear: "FY 2026-27",
     section80CMaxInr: 150_000,
     section80CCD1BMaxInr: 50_000,
     section80DSelfMaxInr: 25_000,

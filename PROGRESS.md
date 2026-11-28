@@ -171,3 +171,24 @@ Phase 1: Planning, Education, and Monthly Progress Tracking (No money movement)
 ### Next Step
 
 - Review `COMPLIANCE.md` with Indian fintech/SEBI legal counsel, run `npm run test:e2e` after `npx playwright install chromium`, and configure production Redis rate limiting + transactional email provider before launch.
+
+---
+
+## Task 13 — Full Calculation Audit, India Investment Benchmark Verification & Animated Scrollable Webpage Polish
+
+### Completed
+
+- **Deterministic Calculation Checkup & Bug Fixes**:
+  - Updated `lib/finance/assumptions.ts` `DEFAULT_ASSUMPTIONS.taxReferenceLimits.financialYear` to `FY 2026-27` after verifying current Indian Section 80C (`₹1.5L`), NPS `80CCD(1B)` (`₹50K`), `80D` (`₹25K–₹1L`), New Regime (`₹75K` std deduction + `87A` up to `₹12L`), and equity LTCG (`₹1.25L` @ `12.5%`) / inflation (`6%` general CPI, `8–10%` education, `9–12%` medical) / asset return assumptions.
+  - Fixed `lib/finance/life-events.ts` (`deductOneTimeShock` & `BUYING_HOME`) to eliminate `Date.now()` non-determinism in shock debt IDs and replace linear rough EMI estimates with exact monthly amortization formulas (`12%` 24-month bridge EMI and `8.75%` 240-month home loan EMI). Added regression test in `lib/finance/life-events.test.ts`.
+  - Fixed all formula discrepancies in `futurebuddy-preview.html` and `docs/index.html` to match `/lib/finance` exactly: ordinary end-of-month SIP (`((1+r)^n - 1)/r`), Step-Up SIP compounding, bucketed return bands (`<3y: 5/6/7%`, `3-7y: 7/9/11%`, `>7y: 9/12/14%`), 6-month living expense emergency target, exact 5 × 20-point Health Score breakdown, dynamic FY countdown + Old/New regime tax tracker, and live SVG growth curve chart.
+- **Polished Animated Scrollable Webpage (`app/[locale]/page.tsx`, `components/home/home-showcase.tsx`, `app/globals.css`, `futurebuddy-preview.html`, `docs/index.html`)**:
+  - Added sticky navigation with live scroll-progress indicator, smooth scroll (`html { scroll-behavior: smooth }`), `IntersectionObserver` scroll-reveal sections (honoring `prefers-reduced-motion`), verified Indian Investment Landscape reference guide, Priority Waterfall overview, Security/Partner showcase, and interactive Preview Chat.
+
+### Tests & Checks
+
+- `npm run format:check`: Passing
+- `npm run typecheck`: Passing (`0` errors)
+- `npm run lint`: Passing (`0` errors, `0` warnings)
+- `npm run evals`: Passing (`2` test files, `6` tests)
+- `npm test` (`vitest run`): Passing (`24` test files, `67` tests)

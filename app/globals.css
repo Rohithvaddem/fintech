@@ -17,6 +17,10 @@
   --font-mono: var(--font-mono-stack);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -34,12 +38,49 @@ body {
   }
 }
 
+@keyframes fb-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .fb-celebrate {
   animation: fb-celebrate-pulse 0.45s ease-out both;
 }
 
+.fb-fade-up {
+  animation: fb-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.fb-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fb-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .fb-celebrate {
+  html {
+    scroll-behavior: auto;
+  }
+  .fb-celebrate,
+  .fb-fade-up {
     animation: none;
+  }
+  .fb-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

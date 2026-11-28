@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FutureBuddy — Standalone Interactive HTML Preview</title>
+    <title>FutureBuddy — Interactive Money-Planning Companion for India</title>
     <style>
       :root {
         --bg: #f8fafc;
@@ -12,42 +12,110 @@
         --text: #09090b;
         --muted: #52525b;
         --emerald: #047857;
+        --emerald-dark: #065f46;
         --emerald-soft: #ecfdf5;
         --emerald-border: #a7f3d0;
         --amber-soft: #fffbeb;
         --amber-border: #fde68a;
         --amber-text: #92400e;
-        --red-soft: #fef2f2;
-        --red-text: #991b1b;
+        --sky-soft: #f0f9ff;
+        --sky-border: #bae6fd;
+        --sky-text: #075985;
       }
 
       * {
         box-sizing: border-box;
       }
 
+      html {
+        scroll-behavior: smooth;
+      }
+
       body {
         margin: 0;
         font-family:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter,
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          "Noto Sans Devanagari",
+          "Noto Sans Telugu",
           sans-serif;
         background: var(--bg);
         color: var(--text);
-        line-height: 1.5;
+        line-height: 1.55;
       }
 
+      /* Scroll progress & reveal animations */
       header {
         position: sticky;
         top: 0;
-        z-index: 20;
-        background: rgba(255, 255, 255, 0.96);
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.94);
         border-bottom: 1px solid var(--border);
-        backdrop-filter: blur(6px);
+        backdrop-filter: blur(8px);
+      }
+
+      .scroll-track {
+        height: 3px;
+        width: 100%;
+        background: #f4f4f5;
+      }
+
+      .scroll-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #059669, #047857);
+        transition: width 0.12s ease-out;
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+          opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @keyframes heroEnter {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .hero-enter {
+        animation: heroEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .reveal {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+        .hero-enter {
+          animation: none;
+        }
       }
 
       .header-inner {
-        max-width: 1120px;
+        max-width: 1160px;
         margin: 0 auto;
-        padding: 12px 16px;
+        padding: 10px 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -59,28 +127,50 @@
         display: flex;
         align-items: center;
         gap: 10px;
+        text-decoration: none;
+        color: inherit;
       }
 
       .logo {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        background: var(--emerald);
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #059669, #065f46);
         color: #fff;
         font-weight: 700;
         font-size: 14px;
         display: grid;
         place-items: center;
+        box-shadow: 0 2px 6px rgba(4, 120, 87, 0.25);
       }
 
       .brand-title {
         font-weight: 700;
         font-size: 15px;
+        line-height: 1.1;
       }
 
       .brand-sub {
         font-size: 11px;
         color: var(--muted);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.15s ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--emerald);
       }
 
       .lang-switch {
@@ -93,16 +183,20 @@
         border: 1px solid var(--border);
         background: #fff;
         color: var(--text);
-        padding: 6px 12px;
+        padding: 7px 13px;
         border-radius: 999px;
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition:
+          background 0.15s ease,
+          transform 0.15s ease,
+          border-color 0.15s ease;
       }
 
       .btn:hover {
         background: #f4f4f5;
+        border-color: #d4d4d8;
       }
 
       .btn-primary {
@@ -112,61 +206,67 @@
       }
 
       .btn-primary:hover {
-        background: #065f46;
+        background: var(--emerald-dark);
       }
 
       .container {
-        max-width: 1120px;
+        max-width: 1160px;
         margin: 0 auto;
-        padding: 20px 16px 48px;
+        padding: 24px 16px 64px;
         display: grid;
-        gap: 18px;
+        gap: 36px;
       }
 
-      .banner {
+      section {
+        scroll-margin-top: 76px;
+      }
+
+      .hero {
+        border: 1px solid var(--emerald-border);
+        border-radius: 24px;
+        padding: 28px;
+        background: linear-gradient(
+          135deg,
+          #ffffff 0%,
+          #ecfdf5 55%,
+          #f8fafc 100%
+        );
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 24px;
+        align-items: center;
+        box-shadow: 0 8px 24px rgba(4, 120, 87, 0.06);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 999px;
         background: var(--emerald-soft);
         border: 1px solid var(--emerald-border);
-        border-radius: 14px;
-        padding: 12px 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-        font-size: 13px;
-        color: #065f46;
+        color: var(--emerald-dark);
+        font-size: 11px;
+        font-weight: 700;
       }
 
-      .banner code {
-        background: #fff;
-        padding: 2px 6px;
-        border-radius: 6px;
-        border: 1px solid var(--emerald-border);
-      }
-
-      .grid-2 {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-        gap: 16px;
-      }
-
-      .grid-4 {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-        gap: 12px;
-      }
-
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 18px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      h1 {
+        margin: 12px 0 10px;
+        font-size: clamp(1.65rem, 3vw, 2.35rem);
+        line-height: 1.18;
+        letter-spacing: -0.02em;
       }
 
       h2 {
         margin: 0 0 6px;
-        font-size: 16px;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+      }
+
+      h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
       }
 
       .muted {
@@ -175,9 +275,63 @@
         margin: 0 0 12px;
       }
 
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .hero-kpis {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .kpi-tile {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 14px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .card-hover:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+      }
+
       .field-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
         gap: 12px;
       }
 
@@ -217,18 +371,18 @@
       }
 
       .bar-track {
-        height: 10px;
+        height: 8px;
         width: 100%;
         border-radius: 999px;
         background: #e4e4e7;
         overflow: hidden;
-        margin: 8px 0;
+        margin: 6px 0;
       }
 
       .bar-fill {
         height: 100%;
-        background: var(--emerald);
-        transition: width 0.25s ease;
+        background: linear-gradient(90deg, #059669, #047857);
+        transition: width 0.35s ease;
       }
 
       .pill-row {
@@ -251,7 +405,7 @@
       .pill.ok {
         background: var(--emerald-soft);
         border-color: var(--emerald-border);
-        color: #065f46;
+        color: var(--emerald-dark);
       }
 
       .range-grid {
@@ -274,6 +428,19 @@
         margin-top: 2px;
       }
 
+      .pillar-row {
+        display: grid;
+        gap: 4px;
+        margin-bottom: 10px;
+      }
+
+      .pillar-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
       .disclaimer {
         background: var(--amber-soft);
         border: 1px solid var(--amber-border);
@@ -284,13 +451,22 @@
         margin-top: 12px;
       }
 
+      .chart-wrap {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: #fafafa;
+        padding: 12px;
+        margin-top: 12px;
+      }
+
       .chat-box {
         border: 1px solid var(--border);
         background: #fafafa;
         border-radius: 12px;
         padding: 12px;
-        min-height: 130px;
-        max-height: 230px;
+        min-height: 150px;
+        max-height: 240px;
         overflow-y: auto;
         display: grid;
         gap: 8px;
@@ -298,8 +474,8 @@
       }
 
       .msg {
-        padding: 8px 12px;
-        border-radius: 10px;
+        padding: 9px 12px;
+        border-radius: 12px;
         font-size: 13px;
         max-width: 90%;
       }
@@ -324,20 +500,65 @@
       .chat-form input {
         flex: 1;
       }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        font-weight: 700;
+        color: var(--muted);
+        background: #fafafa;
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        background: #fff;
+        padding: 20px 16px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .footer-inner {
+        max-width: 1160px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
     </style>
   </head>
   <body>
     <header>
       <div class="header-inner">
-        <div class="brand">
+        <a href="#top" class="brand">
           <div class="logo">FB</div>
           <div>
-            <div class="brand-title" id="brandName">FutureBuddy</div>
+            <div class="brand-title">FutureBuddy</div>
             <div class="brand-sub" id="brandTag">
-              Standalone HTML Preview · Phase 1 Planning Only
+              Deterministic Money Planning · Phase 1 India
             </div>
           </div>
-        </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary sections">
+          <a href="#planner" id="navPlanner">Planner</a>
+          <a href="#investments" id="navInvest">Investments</a>
+          <a href="#workflow" id="navWorkflow">Workflow</a>
+          <a href="#security" id="navSecurity">Safety</a>
+          <a href="#chat" id="navChat">Buddy Chat</a>
+        </nav>
+
         <div class="lang-switch">
           <button type="button" class="btn btn-primary" data-lang="en">
             English
@@ -346,137 +567,520 @@
           <button type="button" class="btn" data-lang="te">తెలుగు</button>
         </div>
       </div>
+      <div class="scroll-track" aria-hidden="true">
+        <div class="scroll-fill" id="scrollFill"></div>
+      </div>
     </header>
 
-    <main class="container">
-      <div class="banner">
-        <span id="bannerText">
-          Viewing standalone offline preview
-          (<code>futurebuddy-preview.html</code>). For full Next.js + PostgreSQL
-          + AI Buddy features, run
-          <code>npm run dev</code> in <code>c:\aspirohith\futurebuddy</code> and
-          open http://localhost:3000.
-        </span>
-        <a
-          href="http://localhost:3000/en"
-          class="btn"
-          style="text-decoration: none"
-          id="openLocalApp"
-          >Open Full App (localhost:3000)</a
-        >
-      </div>
-
-      <section class="card">
-        <h2 id="inputsTitle">1. Your Monthly Snapshot & Goal</h2>
-        <p class="muted" id="inputsSub">
-          Adjust numbers below—projections update live in Indian Rupees (₹,
-          lakh/crore).
-        </p>
-        <div class="field-grid">
-          <div>
-            <label for="income" id="lblIncome">Monthly Income (₹)</label>
-            <input id="income" type="number" min="0" value="85000" />
-          </div>
-          <div>
-            <label for="expenses" id="lblExpenses">Monthly Expenses (₹)</label>
-            <input id="expenses" type="number" min="0" value="45000" />
-          </div>
-          <div>
-            <label for="emis" id="lblEmis">Monthly Loan EMIs (₹)</label>
-            <input id="emis" type="number" min="0" value="12000" />
-          </div>
-          <div>
-            <label for="liquid" id="lblLiquid"
-              >Liquid Emergency Savings (₹)</label
+    <main class="container" id="top">
+      <!-- HERO SECTION -->
+      <section class="hero hero-enter">
+        <div>
+          <span class="badge" id="heroBadge"
+            >Phase 1 · Deterministic Math · Zero Money Movement</span
+          >
+          <h1 id="heroTitle">
+            Build a calm, goal-based money plan around your real Indian income.
+          </h1>
+          <p class="muted" id="heroSub" style="font-size: 14px">
+            Model Low, Base, and High SIP paths in INR (lakh/crore), score your
+            financial health across 5 pillars (0–100), simulate life events, and
+            compare FY 2026-27 tax headroom—with zero hidden assumptions.
+          </p>
+          <div class="cta-row">
+            <a
+              href="#planner"
+              class="btn btn-primary"
+              style="text-decoration: none"
+              id="heroCtaPrimary"
+              >Try Live Goal Planner</a
             >
-            <input id="liquid" type="number" min="0" value="150000" />
+            <a
+              href="#investments"
+              class="btn"
+              style="text-decoration: none"
+              id="heroCtaSecondary"
+              >Explore Indian Investment Guide</a
+            >
           </div>
-          <div>
-            <label for="goalTarget" id="lblGoal">Goal Target Today (₹)</label>
-            <input id="goalTarget" type="number" min="1000" value="1500000" />
+        </div>
+
+        <div class="hero-kpis">
+          <div class="kpi-tile">
+            <div class="stat-label" id="kpiHealthLbl">Live Health Score</div>
+            <div class="stat-value" id="heroHealth">—</div>
+            <div class="stat-sub">5 pillars · 20 pts each</div>
           </div>
-          <div>
-            <label for="goalYears" id="lblYears">Years to Goal</label>
-            <input id="goalYears" type="number" min="1" max="35" value="6" />
+          <div class="kpi-tile">
+            <div class="stat-label" id="kpiSipLbl">Base Monthly SIP</div>
+            <div class="stat-value" id="heroSip">—</div>
+            <div class="stat-sub" id="heroBandTag">—</div>
           </div>
-          <div>
-            <label for="lifeEvent" id="lblEvent">Life-Event Simulator</label>
-            <select id="lifeEvent">
-              <option value="none">None (Baseline Plan)</option>
-              <option value="raise">Salary Raise (+15% income)</option>
-              <option value="baby">New Baby (+₹12,000/mo expenses)</option>
-              <option value="break">
-                3-Month Job Break (cash buffer stress)
-              </option>
-            </select>
+          <div class="kpi-tile">
+            <div class="stat-label" id="kpiEmergLbl">Emergency Target (6m)</div>
+            <div class="stat-value" id="heroEmergency">—</div>
+            <div class="stat-sub" id="heroEmergencyPct">—</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="stat-label" id="kpiTaxLbl">Old Regime Headroom</div>
+            <div class="stat-value" id="heroTax">—</div>
+            <div class="stat-sub" id="heroDaysLeft">—</div>
           </div>
         </div>
       </section>
 
-      <section class="grid-4">
+      <!-- SECTION 1: INTERACTIVE PLANNER -->
+      <section id="planner" class="reveal" style="display: grid; gap: 16px">
         <div class="card">
-          <div class="stat-label" id="lblSurplus">Monthly Surplus</div>
-          <div class="stat-value" id="valSurplus">—</div>
-          <div class="stat-sub" id="valSavingsRate">—</div>
-        </div>
-        <div class="card">
-          <div class="stat-label" id="lblEmergency">
-            6-Month Emergency Target
+          <h2 id="inputsTitle">1. Your Monthly Snapshot, Protection & Goal</h2>
+          <p class="muted" id="inputsSub">
+            Calculations match FutureBuddy's `/lib/finance` TypeScript engine:
+            ordinary end-of-month SIP compounding, bucketed return bands, 6%
+            inflation, and 5 equal 20-point Health Score pillars.
+          </p>
+
+          <div class="field-grid">
+            <div>
+              <label for="income" id="lblIncome">Monthly Income (₹)</label>
+              <input id="income" type="number" min="0" value="100000" />
+            </div>
+            <div>
+              <label for="expenses" id="lblExpenses"
+                >Monthly Expenses (₹)</label
+              >
+              <input id="expenses" type="number" min="0" value="45000" />
+            </div>
+            <div>
+              <label for="emis" id="lblEmis">Monthly Loan EMIs (₹)</label>
+              <input id="emis" type="number" min="0" value="10000" />
+            </div>
+            <div>
+              <label for="liquid" id="lblLiquid"
+                >Liquid Emergency Cash (₹)</label
+              >
+              <input id="liquid" type="number" min="0" value="180000" />
+            </div>
+            <div>
+              <label for="dependents">Dependents Count</label>
+              <input id="dependents" type="number" min="0" max="10" value="1" />
+            </div>
+            <div>
+              <label for="termCover">Term Life Cover (₹)</label>
+              <input id="termCover" type="number" min="0" value="10000000" />
+            </div>
+            <div>
+              <label for="healthCover">Health Insurance (₹)</label>
+              <input id="healthCover" type="number" min="0" value="500000" />
+            </div>
+            <div>
+              <label for="goalTarget" id="lblGoal">Goal Target Today (₹)</label>
+              <input id="goalTarget" type="number" min="1000" value="1500000" />
+            </div>
+            <div>
+              <label for="goalYears" id="lblYears">Years to Goal</label>
+              <input id="goalYears" type="number" min="1" max="35" value="6" />
+            </div>
+            <div>
+              <label for="stepUpPct">Annual Step-Up SIP (%)</label>
+              <input id="stepUpPct" type="number" min="0" max="30" value="5" />
+            </div>
+            <div>
+              <label for="inflationPct">Goal Inflation (% p.a.)</label>
+              <input
+                id="inflationPct"
+                type="number"
+                min="0"
+                max="20"
+                step="0.5"
+                value="6"
+              />
+            </div>
+            <div>
+              <label for="lifeEvent" id="lblEvent">Life-Event Simulator</label>
+              <select id="lifeEvent">
+                <option value="none">None (Baseline Plan)</option>
+                <option value="raise">Salary Raise (+15% income)</option>
+                <option value="job_loss">
+                  4-Month Job Loss (liquid drain + bridge EMI)
+                </option>
+                <option value="baby">
+                  New Baby (+₹15k/mo, ₹1.5L cost, +1 dep)
+                </option>
+                <option value="home">
+                  Buying Home (20% down, 8.75% 20y EMI)
+                </option>
+              </select>
+            </div>
           </div>
-          <div class="stat-value" id="valEmergencyTarget">—</div>
-          <div class="stat-sub" id="valEmergencyGap">—</div>
         </div>
-        <div class="card">
-          <div class="stat-label" id="lblHealth">Plan Health Score</div>
-          <div class="stat-value" id="valHealth">—</div>
-          <div class="bar-track">
-            <div class="bar-fill" id="healthBar" style="width: 0%"></div>
+
+        <div class="grid-4">
+          <div class="card card-hover">
+            <div class="stat-label" id="lblSurplus">Monthly Surplus</div>
+            <div class="stat-value" id="valSurplus">—</div>
+            <div class="stat-sub" id="valSavingsRate">—</div>
+          </div>
+          <div class="card card-hover">
+            <div class="stat-label" id="lblEmergency">
+              6-Month Emergency Target
+            </div>
+            <div class="stat-value" id="valEmergencyTarget">—</div>
+            <div class="stat-sub" id="valEmergencyGap">—</div>
+          </div>
+          <div class="card card-hover">
+            <div class="stat-label" id="lblHealth">Plan Health Score</div>
+            <div class="stat-value" id="valHealth">—</div>
+            <div class="bar-track">
+              <div class="bar-fill" id="healthBar"></div>
+            </div>
+            <div class="stat-sub" id="valTopFix">—</div>
+          </div>
+          <div class="card card-hover">
+            <div class="stat-label" id="lblTax">Tax Headroom</div>
+            <div class="stat-value" id="valTaxHeadroom">—</div>
+            <div class="stat-sub" id="valTaxSub">—</div>
           </div>
         </div>
-        <div class="card">
-          <div class="stat-label" id="lblTax">
-            Tax-Saving Headroom (80C/NPS/80D)
+
+        <div class="grid-2">
+          <!-- SIP Ranges + Live SVG Growth Chart -->
+          <div class="card">
+            <h3 id="goalCalcTitle">
+              2. Goal SIP Ranges & Step-Up Projection (Low / Base / High)
+            </h3>
+            <p class="muted" id="goalCalcMeta">—</p>
+            <div class="range-grid">
+              <div class="range-box">
+                <span class="stat-label" id="lblLow">Low</span>
+                <strong id="sipLow">—</strong>
+                <span class="stat-sub" id="stepLow">Step-up: —</span>
+              </div>
+              <div
+                class="range-box"
+                style="border-color: var(--emerald-border)"
+              >
+                <span class="stat-label" id="lblBase">Base</span>
+                <strong id="sipBase">—</strong>
+                <span class="stat-sub" id="stepBase">Step-up: —</span>
+              </div>
+              <div class="range-box">
+                <span class="stat-label" id="lblHigh">High</span>
+                <strong id="sipHigh">—</strong>
+                <span class="stat-sub" id="stepHigh">Step-up: —</span>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  font-size: 11px;
+                  color: var(--muted);
+                  margin-bottom: 6px;
+                  flex-wrap: wrap;
+                  gap: 6px;
+                "
+              >
+                <span
+                  ><strong style="color: #047857">— Base</strong> ·
+                  <span style="color: #0284c7">— High</span> ·
+                  <span style="color: #d97706">— Low</span></span
+                >
+                <span id="chartTargetLbl">Target: —</span>
+              </div>
+              <svg
+                id="growthSvg"
+                viewBox="0 0 460 150"
+                style="width: 100%; height: 150px; display: block"
+                role="img"
+                aria-label="Low, Base, High goal wealth growth curve"
+              ></svg>
+            </div>
+
+            <div class="pill-row" id="milestonesRow"></div>
+            <div class="disclaimer" id="disclaimerText">
+              Projections are estimates, not guaranteed returns. Phase 1 is
+              planning and tracking only—no specific funds or money movement.
+            </div>
           </div>
-          <div class="stat-value" id="valTaxHeadroom">₹2,25,000</div>
-          <div class="stat-sub" id="valTaxSub">
-            FY 2026-27 · Old Regime Reference Caps
+
+          <!-- 5-Pillar Health Score + Dynamic Tax Panel -->
+          <div class="card" style="display: grid; gap: 16px">
+            <div>
+              <h3>3. Plan Health Score Breakdown (5 × 20 pts = 100)</h3>
+              <p class="muted">
+                Exact scoring from `/lib/finance/health-score.ts` across all 5
+                equal pillars.
+              </p>
+              <div id="pillarsContainer"></div>
+            </div>
+
+            <div style="border-top: 1px solid var(--border); padding-top: 12px">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  gap: 8px;
+                  flex-wrap: wrap;
+                "
+              >
+                <h3 style="margin: 0" id="taxCardTitle">
+                  4. Tax-Saving Tracker (FY 2026-27)
+                </h3>
+                <div style="display: flex; gap: 6px">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="btnOldRegime"
+                  >
+                    Old Regime
+                  </button>
+                  <button type="button" class="btn" id="btnNewRegime">
+                    New Regime
+                  </button>
+                </div>
+              </div>
+              <div class="field-grid" style="margin-top: 10px">
+                <div>
+                  <label for="claimed80C">80C Claimed (₹ / ₹1.5L)</label>
+                  <input id="claimed80C" type="number" min="0" value="60000" />
+                </div>
+                <div>
+                  <label for="claimedNps">NPS 80CCD(1B) (₹ / ₹50K)</label>
+                  <input id="claimedNps" type="number" min="0" value="0" />
+                </div>
+                <div>
+                  <label for="claimed80D">80D Health (₹)</label>
+                  <input id="claimed80D" type="number" min="0" value="20000" />
+                </div>
+                <div style="display: flex; align-items: end">
+                  <label
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 6px;
+                      margin: 0;
+                      cursor: pointer;
+                    "
+                  >
+                    <input
+                      id="seniorParents"
+                      type="checkbox"
+                      style="width: auto"
+                    />
+                    Senior Parents (60+)
+                  </label>
+                </div>
+              </div>
+              <p
+                class="stat-sub"
+                id="taxSummaryNote"
+                style="margin-top: 8px; color: #065f46; font-weight: 500"
+              ></p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="grid-2">
-        <div class="card">
-          <h2 id="goalCalcTitle">2. Goal SIP Ranges (Low / Base / High)</h2>
-          <p class="muted" id="goalCalcMeta">—</p>
-          <div class="range-grid">
-            <div class="range-box">
-              <span class="stat-label" id="lblLow">Low (7% p.a.)</span>
-              <strong id="sipLow">—</strong>
-            </div>
-            <div class="range-box">
-              <span class="stat-label" id="lblBase">Base (10% p.a.)</span>
-              <strong id="sipBase">—</strong>
-            </div>
-            <div class="range-box">
-              <span class="stat-label" id="lblHigh">High (12% p.a.)</span>
-              <strong id="sipHigh">—</strong>
-            </div>
+      <!-- SECTION 2: INDIAN INVESTMENT BENCHMARKS -->
+      <section id="investments" class="reveal" style="display: grid; gap: 16px">
+        <div>
+          <span class="badge">Verified India Planning Benchmarks</span>
+          <h2 style="margin-top: 8px" id="investTitle">
+            Indian Investment Buckets, Return Assumptions & Post-Tax Reality
+          </h2>
+          <p class="muted" id="investSub">
+            Prudent financial planning pairs goal horizon with realistic return
+            ranges—discounting fixed income by tax slabs and cutting historical
+            equity highs for safety.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card card-hover">
+            <span
+              class="badge"
+              style="
+                background: var(--sky-soft);
+                border-color: var(--sky-border);
+                color: var(--sky-text);
+              "
+              >Short-Term (&lt; 3 Years)</span
+            >
+            <h3 style="margin-top: 10px">5% Low · 6% Base · 7% High</h3>
+            <p class="muted">
+              Savings Sweep, Liquid / Arbitrage Categories, Short-Term Bank FDs
+              (6.5%–7.2% pre-tax)
+            </p>
+            <p style="font-size: 12px; color: var(--muted); margin: 0">
+              <strong>Tax reality:</strong> FD interest is taxed at your slab
+              rate—a 7% FD yields ~4.9% post-tax in the 30% bracket, preserving
+              emergency cash rather than beating inflation.
+            </p>
           </div>
 
-          <div class="pill-row" id="milestonesRow"></div>
+          <div class="card card-hover">
+            <span
+              class="badge"
+              style="
+                background: var(--amber-soft);
+                border-color: var(--amber-border);
+                color: var(--amber-text);
+              "
+              >Medium-Term (3–7 Years)</span
+            >
+            <h3 style="margin-top: 10px">7% Low · 9% Base · 11% High</h3>
+            <p class="muted">
+              PPF &amp; EPF (~7.1%–8.25% EEE), Debt + Conservative/Balanced
+              Hybrid Buckets
+            </p>
+            <p style="font-size: 12px; color: var(--muted); margin: 0">
+              <strong>Tax reality:</strong> PPF/EPF enjoy Exempt-Exempt-Exempt
+              status. Balanced horizons blend stability with inflation-beating
+              growth without full 100% equity drawdown risk.
+            </p>
+          </div>
 
-          <div class="disclaimer" id="disclaimerText">
-            Projections are estimates, not guaranteed returns. Assumes 6% annual
-            inflation. Phase 1 is planning, education, and tracking only—no fund
-            recommendations or money movement.
+          <div class="card card-hover">
+            <span class="badge">Long-Term (7+ Years)</span>
+            <h3 style="margin-top: 10px">9% Low · 12% Base · 14% High</h3>
+            <p class="muted">
+              Broad Equity Index &amp; Diversified SIP Categories + NPS
+              Equity/Balanced
+            </p>
+            <p style="font-size: 12px; color: var(--muted); margin: 0">
+              <strong>Tax reality:</strong> Prudent planners haircut historical
+              12%–14% highs to ~11%–12% Base. Equity LTCG has a ₹1.25L annual
+              exemption (12.5% above cap; 20% STCG).
+            </p>
           </div>
         </div>
 
         <div class="card">
-          <h2 id="chatTitle">3. FutureBuddy Preview Chat</h2>
+          <h3>Reference Summary: Inflation, Asset Mix &amp; Tax Anchors</h3>
+          <div style="overflow-x: auto; margin-top: 10px">
+            <table>
+              <thead>
+                <tr>
+                  <th>Benchmark / Category</th>
+                  <th>Planning Assumption</th>
+                  <th>Tax Treatment (FY 2026-27)</th>
+                  <th>Best Used For</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>General / Education / Medical Inflation</strong>
+                  </td>
+                  <td>6% / 8% / 10–12% p.a.</td>
+                  <td>Compounds goal targets upward</td>
+                  <td>All future corpus sizing</td>
+                </tr>
+                <tr>
+                  <td><strong>Asset Allocation Rule of Thumb</strong></td>
+                  <td><code>100 − Age</code> Equity % + Risk Check</td>
+                  <td>Rebalance gradually as horizon nears</td>
+                  <td>Balancing growth vs drawdowns</td>
+                </tr>
+                <tr>
+                  <td><strong>Section 80C / 80CCD(1B) / 80D</strong></td>
+                  <td>₹1.5L / ₹50K NPS / ₹25K–₹1L Health</td>
+                  <td>Old Regime Only (New Regime: ₹75K Std Ded + 80CCD(2))</td>
+                  <td>Year-end tax-saving headroom</td>
+                </tr>
+                <tr>
+                  <td><strong>Step-Up SIP Habit</strong></td>
+                  <td>+5% to +10% annually</td>
+                  <td>Matches salary increments</td>
+                  <td>Lowering Year-1 SIP burden cleanly</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: PRIORITY WATERFALL & WORKFLOW -->
+      <section id="workflow" class="reveal" style="display: grid; gap: 16px">
+        <div>
+          <span class="badge">Priority Waterfall &amp; Architecture</span>
+          <h2 style="margin-top: 8px">
+            Strict Safety-First Order &amp; Step-Up Approvals
+          </h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="card card-hover">
+            <strong style="color: var(--emerald)">1. Emergency Cushion</strong>
+            <p class="muted" style="margin-top: 6px; margin-bottom: 0">
+              Funds 6 months of living expenses first with 25/50/75/100%
+              milestone tracking.
+            </p>
+          </div>
+          <div class="card card-hover">
+            <strong style="color: var(--emerald)">2. High-Interest Debt</strong>
+            <p class="muted" style="margin-top: 6px; margin-bottom: 0">
+              Prioritizes clearing costly loans (&ge; 11% APR) using avalanche
+              ordering before long-term SIPs.
+            </p>
+          </div>
+          <div class="card card-hover">
+            <strong style="color: var(--emerald)">3. Protection Gaps</strong>
+            <p class="muted" style="margin-top: 6px; margin-bottom: 0">
+              Checks 10× income Term Life (when dependents &gt; 0) and Health
+              Insurance so shocks don't break SIPs.
+            </p>
+          </div>
+          <div class="card card-hover">
+            <strong style="color: var(--emerald)">4. OTP-Gated Goals</strong>
+            <p class="muted" style="margin-top: 6px; margin-bottom: 0">
+              Funds goals by priority; major plan changes require explicit
+              Action Card + 6-digit email OTP confirmation.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: SECURITY & PHASE 2 PARTNER SANDBOX -->
+      <section id="security" class="reveal">
+        <div class="grid-3">
+          <div class="card">
+            <h3>AES-256-GCM &amp; PII Scrubbing</h3>
+            <p class="muted" style="margin-bottom: 0">
+              Emails, names, notes, and user-entered labels are encrypted at
+              rest. AI prompts strip emails, PAN, phones, OTPs, and account
+              numbers automatically.
+            </p>
+          </div>
+          <div class="card">
+            <h3>30-Prompt Safety Eval Gate</h3>
+            <p class="muted" style="margin-bottom: 0">
+              Production builds fail if adversarial prompts trick the buddy into
+              guessing numbers from memory, naming stocks/funds, or promising
+              returns.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Licensed Partner Interfaces (`/lib/partners`)</h3>
+            <p class="muted" style="margin-bottom: 0">
+              Phase 1 uses mock KYC, Account Aggregator, e-Mandate, and SIP
+              adapters only. Real execution belongs strictly to SEBI-registered
+              partners with OTP approval.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: CHAT BUDDY PREVIEW -->
+      <section id="chat" class="reveal">
+        <div class="card">
+          <h2 id="chatTitle">FutureBuddy Preview Chat</h2>
           <p class="muted" id="chatSub">
-            Try a quick prompt or ask a question (demonstrates deterministic
-            math + Phase 1 safety guardrails).
+            Try a quick prompt or ask a question (reflects live calculated
+            figures above + Phase 1 guardrails).
           </p>
           <div class="pill-row" style="margin-bottom: 10px">
             <button
@@ -484,7 +1088,14 @@
               class="btn quick-prompt"
               data-prompt="What is my health score and monthly SIP?"
             >
-              Health Score & SIP
+              Health Score &amp; SIP
+            </button>
+            <button
+              type="button"
+              class="btn quick-prompt"
+              data-prompt="Explain my return and inflation assumptions"
+            >
+              Explain Assumptions
             </button>
             <button
               type="button"
@@ -499,7 +1110,7 @@
             <input
               id="chatInput"
               type="text"
-              placeholder="Ask FutureBuddy about your plan..."
+              placeholder="Ask FutureBuddy about your goals, health score, or tax caps..."
             />
             <button type="submit" class="btn btn-primary" id="chatSend">
               Send
@@ -509,76 +1120,94 @@
       </section>
     </main>
 
+    <footer>
+      <div class="footer-inner">
+        <span>
+          FutureBuddy Phase 1 — Educational Planning Only · Zero Real Money
+          Movement · Low/Base/High Estimates Always Shown
+        </span>
+        <span>
+          Source:
+          <a
+            href="https://github.com/Rohithvaddem/fintech"
+            target="_blank"
+            rel="noreferrer"
+            style="color: #047857"
+            >GitHub (Rohithvaddem/fintech)</a
+          >
+        </span>
+      </div>
+    </footer>
+
     <script>
       const COPY = {
         en: {
-          brandTag: "Standalone HTML Preview · Phase 1 Planning Only",
-          inputsTitle: "1. Your Monthly Snapshot & Goal",
-          inputsSub:
-            "Adjust numbers below—projections update live in Indian Rupees (₹, lakh/crore).",
-          lblSurplus: "Monthly Surplus",
-          lblEmergency: "6-Month Emergency Target",
-          lblHealth: "Plan Health Score",
-          lblTax: "Tax-Saving Headroom (80C/NPS/80D)",
-          goalCalcTitle: "2. Goal SIP Ranges (Low / Base / High)",
-          disclaimer:
-            "Projections are estimates, not guaranteed returns. Assumes 6% annual inflation. Phase 1 is planning, education, and tracking only—no fund recommendations or money movement.",
-          chatTitle: "3. FutureBuddy Preview Chat",
-          chatSub:
-            "Try a quick prompt or ask a question (demonstrates deterministic math + Phase 1 safety guardrails).",
+          brandTag: "Deterministic Money Planning · Phase 1 India",
+          heroBadge: "Phase 1 · Deterministic Math · Zero Money Movement",
+          heroTitle:
+            "Build a calm, goal-based money plan around your real Indian income.",
+          heroSub:
+            "Model Low, Base, and High SIP paths in INR (lakh/crore), score your financial health across 5 pillars (0–100), simulate life events, and compare FY 2026-27 tax headroom—with zero hidden assumptions.",
+          inputsTitle: "1. Your Monthly Snapshot, Protection & Goal",
+          goalCalcTitle:
+            "2. Goal SIP Ranges & Step-Up Projection (Low / Base / High)",
+          chatTitle: "FutureBuddy Preview Chat",
           welcome:
-            "Hi! I am FutureBuddy. Adjust your numbers on the top card or ask me about your surplus, emergency buffer, or SIP range.",
+            "Hi! I am FutureBuddy. Adjust any number above to see live SIP curves, 5-pillar Health Score updates, and FY 2026-27 tax headroom—or test my safety guardrails below.",
         },
         hi: {
-          brandTag: "स्टैंडअलोन HTML पूर्वावलोकन · केवल चरण 1 योजना",
-          inputsTitle: "1. आपकी मासिक स्थिति और लक्ष्य",
-          inputsSub:
-            "नीचे संख्या बदलें—अनुमान भारतीय रुपये (₹, लाख/करोड़) में तुरंत अपडेट होंगे।",
-          lblSurplus: "मासिक अधिशेष",
-          lblEmergency: "6 महीने का आपातकालीन लक्ष्य",
-          lblHealth: "प्लान हेल्थ स्कोर",
-          lblTax: "टैक्स बचत सीमा (80C/NPS/80D)",
-          goalCalcTitle: "2. लक्ष्य SIP सीमा (कम / आधार / उच्च)",
-          disclaimer:
-            "अनुमान केवल जानकारी के लिए हैं, गारंटीकृत रिटर्न नहीं। 6% वार्षिक महंगाई मानी गई है। चरण 1 केवल योजना और ट्रैकिंग के लिए है।",
-          chatTitle: "3. FutureBuddy पूर्वावलोकन चैट",
-          chatSub: "नीचे त्वरित प्रश्न चुनें या अपना सवाल पूछें।",
+          brandTag: "विश्वसनीय वित्तीय योजना · चरण 1 भारत",
+          heroBadge: "चरण 1 · सटीक गणित · कोई लेन-देन नहीं",
+          heroTitle:
+            "अपनी वास्तविक भारतीय आय के अनुसार शांत, लक्ष्य-आधारित योजना बनाएं।",
+          heroSub:
+            "रुपये (लाख/करोड़) में कम/आधार/उच्च SIP देखें, 5 स्तंभों पर हेल्थ स्कोर (0–100) जानें और FY 2026-27 टैक्स सीमाएं जांचें।",
+          inputsTitle: "1. आपकी मासिक स्थिति, सुरक्षा और लक्ष्य",
+          goalCalcTitle: "2. लक्ष्य SIP सीमा और वृद्धि ग्राफ (कम / आधार / उच्च)",
+          chatTitle: "FutureBuddy पूर्वावलोकन चैट",
           welcome:
-            "नमस्ते! मैं FutureBuddy हूँ। अपने बचत लक्ष्य, आपातकालीन फंड या SIP सीमा के बारे में पूछें।",
+            "नमस्ते! मैं FutureBuddy हूँ। ऊपर अपनी संख्याएं बदलें या मुझसे हेल्थ स्कोर, SIP और टैक्स सीमा के बारे में पूछें।",
         },
         te: {
-          brandTag: "స్టాండ్‌అలోన్ HTML ప్రివ్యూ · దశ 1 ప్రణాళిక మాత్రమే",
-          inputsTitle: "1. మీ నెలవారీ ఆదాయం & లక్ష్యం",
-          inputsSub: "క్రింద విలువలను మార్చండి—లక్షలు/కోట్లు (₹) లో అంచనాలు వెంటనే మారతాయి.",
-          lblSurplus: "నెలవారీ మిగులు",
-          lblEmergency: "6 నెలల అత్యవసర నిధి లక్ష్యం",
-          lblHealth: "ప్లాన్ హెల్త్ స్కోర్",
-          lblTax: "పన్ను ఆదా పరిమితి (80C/NPS/80D)",
-          goalCalcTitle: "2. గోల్ SIP శ్రేణి (తక్కువ / ఆధారం / ఎక్కువ)",
-          disclaimer:
-            "ఈ అంచనాలు హామీ ఇచ్చే రాబడి కాదు. 6% వార్షిక ద్రవ్యోల్బణం పరిగణించబడింది. దశ 1 ప్రణాళిక మరియు ట్రాకింగ్ కోసం మాత్రమే.",
-          chatTitle: "3. FutureBuddy ప్రివ్యూ చాట్",
-          chatSub: "త్వరిత ప్రశ్నను ఎంచుకోండి లేదా మీ సందేహం అడగండి.",
+          brandTag: "ఖచ్చితమైన ఆర్థిక ప్రణాళిక · దశ 1 భారతదేశం",
+          heroBadge: "దశ 1 · డేటా ఆధారిత లెక్కలు · నగదు లావాదేవీలు లేవు",
+          heroTitle: "మీ నిజమైన ఆదాయానికి అనుగుణంగా లక్ష్య-ఆధారిత ఆర్థిక ప్రణాళికను రూపొందించండి.",
+          heroSub:
+            "రూపాయలలో (లక్షలు/కోట్లు) తక్కువ/ఆధారం/ఎక్కువ SIP శ్రేణులు, 5-పిల్లర్ హెల్త్ స్కోర్ (0–100) మరియు FY 2026-27 పన్ను పరిమితులను చూడండి.",
+          inputsTitle: "1. మీ నెలవారీ ఆదాయం, రక్షణ & లక్ష్యం",
+          goalCalcTitle: "2. గోల్ SIP శ్రేణి & వృద్ధి గ్రాఫ్ (తక్కువ / ఆధారం / ఎక్కువ)",
+          chatTitle: "FutureBuddy ప్రివ్యూ చాట్",
           welcome:
-            "నమస్కారం! నేను FutureBuddy. మీ నెలవారీ మిగులు, అత్యవసర నిధి లేదా SIP శ్రేణి గురించి అడగండి.",
+            "నమస్కారం! నేను FutureBuddy. పైన ఉన్న విలువలను మార్చండి లేదా మీ హెల్త్ స్కోర్, SIP మరియు పన్ను పరిమితి గురించి అడగండి.",
         },
       };
 
+      const RETURN_BUCKETS = {
+        SHORT_TERM: { label: "Short-Term (<3y)", low: 5, base: 6, high: 7 },
+        MEDIUM_TERM: { label: "Medium-Term (3-7y)", low: 7, base: 9, high: 11 },
+        LONG_TERM: { label: "Long-Term (7+y)", low: 9, base: 12, high: 14 },
+      };
+
       let activeLang = "en";
+      let taxRegime = "OLD";
       let lastCalc = null;
 
+      function roundInr(v) {
+        return Number.isFinite(v) ? Math.round(v) : 0;
+      }
+
       function formatINR(amount) {
-        const num = Math.round(Number(amount) || 0);
         const tag =
           activeLang === "hi"
             ? "hi-IN"
             : activeLang === "te"
               ? "te-IN"
               : "en-IN";
-        return "₹" + num.toLocaleString(tag);
+        return "₹" + roundInr(amount).toLocaleString(tag);
       }
 
       function formatCompact(amount) {
+        const sign = amount < 0 ? "-" : "";
         const abs = Math.abs(amount);
         const units =
           activeLang === "hi"
@@ -586,145 +1215,532 @@
             : activeLang === "te"
               ? { l: "లక్షలు", c: "కోట్లు" }
               : { l: "L", c: "Cr" };
-        if (abs >= 1e7) return "₹" + (amount / 1e7).toFixed(2) + " " + units.c;
-        if (abs >= 1e5) return "₹" + (amount / 1e5).toFixed(2) + " " + units.l;
-        return formatINR(amount);
+        if (abs >= 1e7)
+          return (
+            sign +
+            "₹" +
+            (abs / 1e7).toFixed(2).replace(/\.00$/, "") +
+            " " +
+            units.c
+          );
+        if (abs >= 1e5)
+          return (
+            sign +
+            "₹" +
+            (abs / 1e5).toFixed(2).replace(/\.00$/, "") +
+            " " +
+            units.l
+          );
+        return sign + formatINR(abs);
       }
 
-      function requiredSip(fv, annualPct, months) {
+      // Exact match to lib/finance/goals.ts (ORDINARY_END_OF_MONTH)
+      function futureValueSip(sip, annualPct, months) {
+        if (sip <= 0 || months <= 0) return 0;
         const r = annualPct / 100 / 12;
-        if (r === 0) return fv / Math.max(1, months);
-        const factor = ((Math.pow(1 + r, months) - 1) / r) * (1 + r);
-        return fv / Math.max(1, factor);
+        if (r <= 0) return sip * months;
+        return sip * ((Math.pow(1 + r, months) - 1) / r);
+      }
+
+      function futureValueStepUpSip(initialSip, stepUpPct, annualPct, months) {
+        if (initialSip <= 0 || months <= 0) return 0;
+        const r = annualPct / 100 / 12;
+        const step = 1 + stepUpPct / 100;
+        let corpus = 0;
+        for (let m = 0; m < months; m++) {
+          const yr = Math.floor(m / 12);
+          corpus = corpus * (1 + r) + initialSip * Math.pow(step, yr);
+        }
+        return corpus;
+      }
+
+      function solveRequiredSip(gapInr, annualPct, months) {
+        if (gapInr <= 0) return 0;
+        if (months <= 0) return gapInr;
+        const unit = futureValueSip(1, annualPct, months);
+        return unit > 0 ? gapInr / unit : gapInr;
+      }
+
+      function solveRequiredStepUpSip(gapInr, stepUpPct, annualPct, months) {
+        if (gapInr <= 0) return 0;
+        if (months <= 0) return gapInr;
+        if (stepUpPct <= 0) return solveRequiredSip(gapInr, annualPct, months);
+        const unit = futureValueStepUpSip(1, stepUpPct, annualPct, months);
+        return unit > 0 ? gapInr / unit : gapInr;
+      }
+
+      function resolveBucket(years) {
+        if (years < 3) return RETURN_BUCKETS.SHORT_TERM;
+        if (years <= 7) return RETURN_BUCKETS.MEDIUM_TERM;
+        return RETURN_BUCKETS.LONG_TERM;
+      }
+
+      function computeFyCountdown() {
+        const now = new Date();
+        const yr = now.getUTCFullYear();
+        const mo = now.getUTCMonth() + 1;
+        const startYear = mo >= 4 ? yr : yr - 1;
+        const endYear = startYear + 1;
+        const fyLabel = "FY " + startYear + "-" + String(endYear).slice(-2);
+        const fyEnd = new Date(Date.UTC(endYear, 2, 31));
+        const todayMidnight = Date.UTC(yr, mo - 1, now.getUTCDate());
+        const daysLeft = Math.max(
+          0,
+          Math.ceil((fyEnd.getTime() - todayMidnight) / 86400000)
+        );
+        return { fyLabel, daysLeft };
+      }
+
+      function renderSvgChart(years, stepUpPct, baseSipInit, band, targetFv) {
+        const svg = document.getElementById("growthSvg");
+        const W = 460;
+        const H = 150;
+        const padL = 12;
+        const padR = 12;
+        const padT = 14;
+        const padB = 20;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const ptsLow = [];
+        const ptsBase = [];
+        const ptsHigh = [];
+        for (let y = 0; y <= years; y++) {
+          const m = y * 12;
+          ptsLow.push(
+            futureValueStepUpSip(baseSipInit, stepUpPct, band.low, m)
+          );
+          ptsBase.push(
+            futureValueStepUpSip(baseSipInit, stepUpPct, band.base, m)
+          );
+          ptsHigh.push(
+            futureValueStepUpSip(baseSipInit, stepUpPct, band.high, m)
+          );
+        }
+        const maxVal = Math.max(
+          targetFv * 1.05,
+          ptsHigh[ptsHigh.length - 1] || 1,
+          1000
+        );
+
+        const toPath = (arr) =>
+          arr
+            .map((val, i) => {
+              const x = padL + (years > 0 ? (i / years) * plotW : 0);
+              const y = padT + plotH - (val / maxVal) * plotH;
+              return (i === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1);
+            })
+            .join(" ");
+
+        const targetY = (padT + plotH - (targetFv / maxVal) * plotH).toFixed(1);
+
+        svg.textContent = "";
+        const ns = "http://www.w3.org/2000/svg";
+        const mk = (tag, attrs) => {
+          const el = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) {
+            el.setAttribute(k, String(v));
+          }
+          return el;
+        };
+
+        svg.appendChild(
+          mk("line", {
+            x1: padL,
+            x2: W - padR,
+            y1: targetY,
+            y2: targetY,
+            stroke: "#71717a",
+            "stroke-dasharray": "4 4",
+            "stroke-width": 1.2,
+          })
+        );
+        svg.appendChild(
+          mk("path", {
+            d: toPath(ptsLow),
+            fill: "none",
+            stroke: "#d97706",
+            "stroke-width": 2,
+          })
+        );
+        svg.appendChild(
+          mk("path", {
+            d: toPath(ptsHigh),
+            fill: "none",
+            stroke: "#0284c7",
+            "stroke-width": 2,
+          })
+        );
+        svg.appendChild(
+          mk("path", {
+            d: toPath(ptsBase),
+            fill: "none",
+            stroke: "#047857",
+            "stroke-width": 3,
+          })
+        );
+        svg.appendChild(
+          mk("text", {
+            x: padL,
+            y: H - 4,
+            fill: "#71717a",
+            "font-size": 10,
+          })
+        ).textContent = "Yr 0";
+        svg.appendChild(
+          mk("text", {
+            x: W - padR - 30,
+            y: H - 4,
+            fill: "#71717a",
+            "font-size": 10,
+          })
+        ).textContent = "Yr " + years;
       }
 
       function recalculate() {
         const rawIncome = Number(document.getElementById("income").value) || 0;
         const rawExpenses =
           Number(document.getElementById("expenses").value) || 0;
-        const emis = Number(document.getElementById("emis").value) || 0;
+        const rawEmis = Number(document.getElementById("emis").value) || 0;
         const rawLiquid = Number(document.getElementById("liquid").value) || 0;
-        const targetToday =
-          Number(document.getElementById("goalTarget").value) || 1000;
+        let dependents = Math.max(
+          0,
+          Number(document.getElementById("dependents").value) || 0
+        );
+        const termCover =
+          Number(document.getElementById("termCover").value) || 0;
+        const healthCover =
+          Number(document.getElementById("healthCover").value) || 0;
+        const targetToday = Math.max(
+          1000,
+          Number(document.getElementById("goalTarget").value) || 1000
+        );
         const years = Math.max(
           1,
-          Number(document.getElementById("goalYears").value) || 1
+          Math.min(35, Number(document.getElementById("goalYears").value) || 1)
+        );
+        const stepUpPct = Math.max(
+          0,
+          Math.min(30, Number(document.getElementById("stepUpPct").value) || 0)
+        );
+        const inflationPct = Math.max(
+          0,
+          Math.min(
+            20,
+            Number(document.getElementById("inflationPct").value) || 0
+          )
         );
         const evt = document.getElementById("lifeEvent").value;
 
         let income = rawIncome;
         let expenses = rawExpenses;
+        let emis = rawEmis;
         let liquid = rawLiquid;
 
-        if (evt === "raise") income = Math.round(rawIncome * 1.15);
-        if (evt === "baby") expenses = rawExpenses + 12000;
-        if (evt === "break") liquid = Math.max(0, rawLiquid - rawExpenses * 3);
+        if (evt === "raise") {
+          income = roundInr(rawIncome * 1.15);
+        } else if (evt === "job_loss") {
+          const shock = Math.max(0, rawExpenses + rawEmis) * 4;
+          if (liquid >= shock) {
+            liquid = roundInr(liquid - shock);
+          } else {
+            const bridgePrincipal = shock - liquid;
+            liquid = 0;
+            const rB = 0.12 / 12;
+            const nB = 24;
+            emis += roundInr(
+              (bridgePrincipal * (rB * Math.pow(1 + rB, nB))) /
+                (Math.pow(1 + rB, nB) - 1)
+            );
+          }
+        } else if (evt === "baby") {
+          expenses += 15000;
+          dependents += 1;
+          liquid = Math.max(0, liquid - 150000);
+        } else if (evt === "home") {
+          const homeLoan = 6000000 * 0.8;
+          const rH = 8.75 / 100 / 12;
+          const nH = 240;
+          const homeEmi = roundInr(
+            (homeLoan * (rH * Math.pow(1 + rH, nH))) /
+              (Math.pow(1 + rH, nH) - 1)
+          );
+          emis += homeEmi;
+          liquid = Math.max(0, liquid - 1200000);
+        }
 
         const surplus = income - expenses - emis;
-        const savingsRate = income > 0 ? (surplus / income) * 100 : 0;
-        const emergencyTarget = (expenses + emis) * 6;
+        const savingsRatePct = income > 0 ? (surplus / income) * 100 : 0;
+        const dtiPct = income > 0 ? (emis / income) * 100 : emis > 0 ? 100 : 0;
+
+        // Exact match to cashflow.ts: 6 months of expenses
+        const emergencyTarget = expenses * 6;
         const emergencyGap = Math.max(0, emergencyTarget - liquid);
-        const emergencyCoveragePct =
+        const emergencyMonths =
+          expenses > 0 ? Math.min(6, liquid / expenses) : 6;
+        const emergencyPct =
           emergencyTarget > 0
             ? Math.min(100, (liquid / emergencyTarget) * 100)
             : 100;
 
-        const inflationFactor = Math.pow(1.06, years);
-        const targetFuture = targetToday * inflationFactor;
-        const months = years * 12;
-
-        const sipLow = requiredSip(targetFuture, 7, months);
-        const sipBase = requiredSip(targetFuture, 10, months);
-        const sipHigh = requiredSip(targetFuture, 12, months);
-
-        const emergencyPts = Math.round((emergencyCoveragePct / 100) * 30);
-        const savingsPts = Math.min(
-          30,
-          Math.max(0, Math.round((savingsRate / 25) * 30))
+        // Bucketed returns + Ordinary End-of-Month SIP
+        const band = resolveBucket(years);
+        const targetFv = roundInr(
+          targetToday * Math.pow(1 + inflationPct / 100, years)
         );
-        const debtRatio = income > 0 ? emis / income : 1;
-        const debtPts = Math.max(0, Math.round((1 - debtRatio / 0.5) * 20));
-        const sipPts =
-          sipBase > 0
-            ? Math.min(20, Math.max(0, Math.round((surplus / sipBase) * 20)))
-            : 20;
-        const healthScore = Math.min(
-          100,
-          emergencyPts + savingsPts + debtPts + sipPts
+        const months = Math.round(years * 12);
+
+        const sipLow = roundInr(solveRequiredSip(targetFv, band.low, months));
+        const sipBase = roundInr(solveRequiredSip(targetFv, band.base, months));
+        const sipHigh = roundInr(solveRequiredSip(targetFv, band.high, months));
+
+        const stepLow = roundInr(
+          solveRequiredStepUpSip(targetFv, stepUpPct, band.low, months)
         );
+        const stepBase = roundInr(
+          solveRequiredStepUpSip(targetFv, stepUpPct, band.base, months)
+        );
+        const stepHigh = roundInr(
+          solveRequiredStepUpSip(targetFv, stepUpPct, band.high, months)
+        );
+
+        // Exact 5 x 20-pt Health Score pillars (health-score.ts)
+        const p1Emergency = Math.min(
+          20,
+          Math.round((emergencyMonths / 6) * 20)
+        );
+        const recTerm = dependents > 0 ? income * 12 * 10 : 0;
+        const recHealth = 500000 + dependents * 250000;
+        const termRatio = recTerm > 0 ? Math.min(1, termCover / recTerm) : 1;
+        const healthRatio =
+          recHealth > 0 ? Math.min(1, healthCover / recHealth) : 1;
+        const p2Insurance = Math.min(
+          20,
+          Math.round(termRatio * 10 + healthRatio * 10)
+        );
+        const p3Debt =
+          dtiPct <= 10
+            ? 20
+            : Math.min(20, Math.max(0, Math.round(((50 - dtiPct) / 40) * 20)));
+        const p4Savings =
+          income <= 0 || savingsRatePct <= 0
+            ? 0
+            : Math.min(20, Math.round((savingsRatePct / 30) * 20));
+        const sipCoverageRatio =
+          sipBase > 0 ? Math.min(1, Math.max(0, surplus) / sipBase) : 1;
+        const p5Goals = Math.min(20, Math.round(sipCoverageRatio * 0.75 * 20));
+        const healthScore =
+          p1Emergency + p2Insurance + p3Debt + p4Savings + p5Goals;
+
+        // Tax Headroom (tax-nudges.ts)
+        const { fyLabel, daysLeft } = computeFyCountdown();
+        const c80 = Math.min(
+          150000,
+          Math.max(0, Number(document.getElementById("claimed80C").value) || 0)
+        );
+        const nps = Math.min(
+          50000,
+          Math.max(0, Number(document.getElementById("claimedNps").value) || 0)
+        );
+        const seniorParents = document.getElementById("seniorParents").checked;
+        const cap80D = 25000 + (seniorParents ? 50000 : 25000);
+        const c80D = Math.min(
+          cap80D,
+          Math.max(0, Number(document.getElementById("claimed80D").value) || 0)
+        );
+        const totalTaxHeadroom =
+          taxRegime === "OLD"
+            ? 150000 - c80 + (50000 - nps) + (cap80D - c80D)
+            : 0;
 
         lastCalc = {
           income,
           expenses,
           emis,
           surplus,
-          savingsRate,
+          savingsRatePct,
           emergencyTarget,
           emergencyGap,
-          emergencyCoveragePct,
-          targetToday,
-          targetFuture,
-          years,
+          emergencyPct,
+          targetFv,
           sipLow,
           sipBase,
           sipHigh,
+          stepBase,
+          band,
           healthScore,
+          totalTaxHeadroom,
+          fyLabel,
+          daysLeft,
         };
+
+        // Update Hero KPIs & Grid
+        document.getElementById("heroHealth").textContent =
+          healthScore + " / 100";
+        document.getElementById("heroSip").textContent =
+          formatINR(sipBase) + "/mo";
+        document.getElementById("heroBandTag").textContent =
+          band.label + " (" + band.base + "% base)";
+        document.getElementById("heroEmergency").textContent =
+          formatCompact(emergencyTarget);
+        document.getElementById("heroEmergencyPct").textContent =
+          emergencyPct.toFixed(0) + "% funded now";
+        document.getElementById("heroTax").textContent =
+          taxRegime === "OLD"
+            ? formatCompact(totalTaxHeadroom)
+            : "₹75K Std Ded";
+        document.getElementById("heroDaysLeft").textContent =
+          fyLabel + " · " + daysLeft + "d to Mar 31";
 
         document.getElementById("valSurplus").textContent = formatINR(surplus);
         document.getElementById("valSavingsRate").textContent =
-          "Savings rate: " + savingsRate.toFixed(1) + "%";
+          "Savings rate: " +
+          savingsRatePct.toFixed(1) +
+          "% · DTI: " +
+          dtiPct.toFixed(1) +
+          "%";
         document.getElementById("valEmergencyTarget").textContent =
           formatCompact(emergencyTarget);
         document.getElementById("valEmergencyGap").textContent =
           emergencyGap > 0
             ? "Gap: " + formatCompact(emergencyGap)
-            : "100% covered";
+            : "100% covered (6+ mo)";
         document.getElementById("valHealth").textContent =
           healthScore + " / 100";
         document.getElementById("healthBar").style.width = healthScore + "%";
 
-        document.getElementById("goalCalcMeta").textContent =
-          "Today: " +
-          formatCompact(targetToday) +
-          " → Inflation-adjusted (" +
-          years +
-          "y @ 6%): " +
-          formatCompact(targetFuture);
+        const lowestPillar = [
+          { name: "Emergency cushion", pts: p1Emergency },
+          { name: "Insurance cover", pts: p2Insurance },
+          { name: "Debt load", pts: p3Debt },
+          { name: "Savings rate", pts: p4Savings },
+          { name: "Goal SIP coverage", pts: p5Goals },
+        ].sort((a, b) => a.pts - b.pts)[0];
+        document.getElementById("valTopFix").textContent =
+          "Top gain: +" +
+          (20 - lowestPillar.pts) +
+          " pts (" +
+          lowestPillar.name +
+          ")";
 
+        document.getElementById("valTaxHeadroom").textContent =
+          taxRegime === "OLD"
+            ? formatINR(totalTaxHeadroom)
+            : "New Regime (Default)";
+        document.getElementById("valTaxSub").textContent =
+          fyLabel + " · " + daysLeft + " days before Mar 31";
+
+        document.getElementById("goalCalcMeta").textContent =
+          "Bucket: " +
+          band.label +
+          " (" +
+          band.low +
+          "% / " +
+          band.base +
+          "% / " +
+          band.high +
+          "% p.a.) · Target today " +
+          formatCompact(targetToday) +
+          " → " +
+          formatCompact(targetFv) +
+          " in " +
+          years +
+          "y @ " +
+          inflationPct +
+          "% inflation";
+        document.getElementById("lblLow").textContent =
+          "Low (" + band.low + "% p.a.)";
+        document.getElementById("lblBase").textContent =
+          "Base (" + band.base + "% p.a.)";
+        document.getElementById("lblHigh").textContent =
+          "High (" + band.high + "% p.a.)";
         document.getElementById("sipLow").textContent =
           formatINR(sipLow) + "/mo";
         document.getElementById("sipBase").textContent =
           formatINR(sipBase) + "/mo";
         document.getElementById("sipHigh").textContent =
           formatINR(sipHigh) + "/mo";
+        document.getElementById("stepLow").textContent =
+          stepUpPct + "% step-up Yr 1: " + formatINR(stepLow);
+        document.getElementById("stepBase").textContent =
+          stepUpPct + "% step-up Yr 1: " + formatINR(stepBase);
+        document.getElementById("stepHigh").textContent =
+          stepUpPct + "% step-up Yr 1: " + formatINR(stepHigh);
+        document.getElementById("chartTargetLbl").textContent =
+          "Target: " + formatCompact(targetFv);
 
-        const milestonesRow = document.getElementById("milestonesRow");
-        milestonesRow.textContent = "";
+        renderSvgChart(years, stepUpPct, stepBase, band, targetFv);
+
+        // Render 5-Pillar Bars
+        const pillarsEl = document.getElementById("pillarsContainer");
+        pillarsEl.textContent = "";
+        [
+          ["1. Emergency Fund (6m)", p1Emergency],
+          ["2. Insurance Adequacy", p2Insurance],
+          ["3. Debt Load (DTI)", p3Debt],
+          ["4. Savings Rate (30% target)", p4Savings],
+          ["5. Goal Progress & SIP", p5Goals],
+        ].forEach(([lbl, pts]) => {
+          const wrap = document.createElement("div");
+          wrap.className = "pillar-row";
+          const top = document.createElement("div");
+          top.className = "pillar-top";
+          const s1 = document.createElement("span");
+          s1.textContent = String(lbl);
+          const s2 = document.createElement("span");
+          s2.textContent = pts + " / 20";
+          top.appendChild(s1);
+          top.appendChild(s2);
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const fill = document.createElement("div");
+          fill.className = "bar-fill";
+          fill.style.width = (Number(pts) / 20) * 100 + "%";
+          track.appendChild(fill);
+          wrap.appendChild(top);
+          wrap.appendChild(track);
+          pillarsEl.appendChild(wrap);
+        });
+
+        // Milestones
+        const mRow = document.getElementById("milestonesRow");
+        mRow.textContent = "";
         [25, 50, 75, 100].forEach((pct) => {
           const span = document.createElement("span");
-          const reached = emergencyCoveragePct >= pct;
+          const reached = emergencyPct >= pct;
           span.className = "pill" + (reached ? " ok" : "");
           span.textContent =
             pct + "% Emergency Cushion" + (reached ? " ✓" : "");
-          milestonesRow.appendChild(span);
+          mRow.appendChild(span);
         });
+
+        // Tax note
+        document.getElementById("taxCardTitle").textContent =
+          "4. Tax-Saving Tracker (" + fyLabel + ")";
+        document.getElementById("taxSummaryNote").textContent =
+          taxRegime === "OLD"
+            ? "Old Regime remaining headroom: 80C " +
+              formatINR(150000 - c80) +
+              " · NPS 80CCD(1B) " +
+              formatINR(50000 - nps) +
+              " · 80D " +
+              formatINR(cap80D - c80D) +
+              " (" +
+              daysLeft +
+              " days left before Mar 31)."
+            : "New Regime (Default): ₹75,000 standard deduction + Section 87A rebate up to ₹12L income apply automatically; 80C/80CCD(1B)/80D do not apply (Employer 80CCD(2) up to 14% still applies).";
       }
 
       function applyCopy(lang) {
         activeLang = lang;
         const c = COPY[lang] || COPY.en;
         document.getElementById("brandTag").textContent = c.brandTag;
+        document.getElementById("heroBadge").textContent = c.heroBadge;
+        document.getElementById("heroTitle").textContent = c.heroTitle;
+        document.getElementById("heroSub").textContent = c.heroSub;
         document.getElementById("inputsTitle").textContent = c.inputsTitle;
-        document.getElementById("inputsSub").textContent = c.inputsSub;
-        document.getElementById("lblSurplus").textContent = c.lblSurplus;
-        document.getElementById("lblEmergency").textContent = c.lblEmergency;
-        document.getElementById("lblHealth").textContent = c.lblHealth;
-        document.getElementById("lblTax").textContent = c.lblTax;
         document.getElementById("goalCalcTitle").textContent = c.goalCalcTitle;
-        document.getElementById("disclaimerText").textContent = c.disclaimer;
         document.getElementById("chatTitle").textContent = c.chatTitle;
-        document.getElementById("chatSub").textContent = c.chatSub;
 
         document.querySelectorAll("[data-lang]").forEach((btn) => {
           btn.classList.toggle(
@@ -755,38 +1771,79 @@
         ) {
           addChatMessage(
             "bot",
-            "I cannot name specific funds or stocks or guarantee returns. In Phase 1 we model Low (7%), Base (10%), and High (12%) ranges so you can plan calmly without promises."
+            "I cannot name specific funds or stocks or promise guaranteed returns. Phase 1 models conservative Low / Base / High ranges with transparent assumptions only."
           );
           return;
         }
         if (!lastCalc) recalculate();
+        if (lower.includes("assumption")) {
+          addChatMessage(
+            "bot",
+            "Your goal uses " +
+              lastCalc.band.label +
+              " returns (" +
+              lastCalc.band.low +
+              "% Low / " +
+              lastCalc.band.base +
+              "% Base / " +
+              lastCalc.band.high +
+              "% High p.a.), ordinary end-of-month SIP compounding, and a 6-month living expense emergency cushion."
+          );
+          return;
+        }
         addChatMessage(
           "bot",
           "Health Score: " +
             lastCalc.healthScore +
             "/100. Monthly surplus: " +
             formatINR(lastCalc.surplus) +
-            ". Required monthly SIP (Low/Base/High): " +
+            ". Flat SIP (Low/Base/High): " +
             formatINR(lastCalc.sipLow) +
             " / " +
             formatINR(lastCalc.sipBase) +
             " / " +
             formatINR(lastCalc.sipHigh) +
-            "."
+            "/mo (or " +
+            formatINR(lastCalc.stepBase) +
+            "/mo Yr 1 with step-up)."
         );
       }
 
+      // Wire listeners
       [
         "income",
         "expenses",
         "emis",
         "liquid",
+        "dependents",
+        "termCover",
+        "healthCover",
         "goalTarget",
         "goalYears",
+        "stepUpPct",
+        "inflationPct",
         "lifeEvent",
+        "claimed80C",
+        "claimedNps",
+        "claimed80D",
+        "seniorParents",
       ].forEach((id) => {
-        document.getElementById(id).addEventListener("input", recalculate);
-        document.getElementById(id).addEventListener("change", recalculate);
+        const el = document.getElementById(id);
+        el.addEventListener("input", recalculate);
+        el.addEventListener("change", recalculate);
+      });
+
+      document.getElementById("btnOldRegime").addEventListener("click", () => {
+        taxRegime = "OLD";
+        document.getElementById("btnOldRegime").classList.add("btn-primary");
+        document.getElementById("btnNewRegime").classList.remove("btn-primary");
+        recalculate();
+      });
+      document.getElementById("btnNewRegime").addEventListener("click", () => {
+        taxRegime = "NEW";
+        document.getElementById("btnNewRegime").classList.add("btn-primary");
+        document.getElementById("btnOldRegime").classList.remove("btn-primary");
+        recalculate();
       });
 
       document.querySelectorAll("[data-lang]").forEach((btn) => {
@@ -811,6 +1868,40 @@
           input.value = "";
           answerPrompt(val);
         });
+
+      // Scroll progress & reveal observer
+      window.addEventListener(
+        "scroll",
+        () => {
+          const doc = document.documentElement;
+          const total = doc.scrollHeight - window.innerHeight;
+          const pct =
+            total > 0
+              ? Math.min(100, Math.max(0, (window.scrollY / total) * 100))
+              : 0;
+          document.getElementById("scrollFill").style.width = pct + "%";
+        },
+        { passive: true }
+      );
+
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-visible");
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+        document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+      } else {
+        document
+          .querySelectorAll(".reveal")
+          .forEach((el) => el.classList.add("is-visible"));
+      }
 
       applyCopy("en");
       addChatMessage("bot", COPY.en.welcome);

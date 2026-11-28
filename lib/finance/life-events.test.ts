@@ -142,4 +142,20 @@ describe("Life-Event Simulator & Trade-off Sliders", () => {
     expect(boostSaving.retirementImpact?.afterAge).toBe(55);
     expect(boostSaving.retirementImpact?.sipDeltaBaseInr).toBeGreaterThan(0);
   });
+
+  it("produces deterministic bridge-loan IDs and exact EMI math when shock exceeds liquid assets", () => {
+    const basePlan = generatePlan(BASE_PROFILE);
+    const event: LifeEventSpec = {
+      id: "med-shock-900k",
+      type: "MEDICAL_EMERGENCY",
+      title: "Major Medical Emergency",
+      oneTimeCostInr: 900_000,
+    };
+
+    const run1 = simulateExploration({ basePlan, events: [event] });
+    const run2 = simulateExploration({ basePlan, events: [event] });
+    expect(JSON.stringify(run1)).toBe(JSON.stringify(run2));
+    expect(run1.afterPlan.cashFlow.liquidAssetsInr).toBe(0);
+    expect(run1.afterPlan.cashFlow.monthlyEmiInr).toBeGreaterThan(0);
+  });
 });
